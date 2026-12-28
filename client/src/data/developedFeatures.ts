@@ -1,0 +1,145 @@
+export interface FeatureRelease {
+  version: string;
+  date: string;
+  title: string;
+  summary: string;
+  items: Array<{
+    area: 'Frontend' | 'Backend' | 'Database' | 'DevOps';
+    name: string;
+    details: string;
+    routeOrFile?: string;
+  }>;
+}
+
+export const DEVELOPED_FEATURES: FeatureRelease[] = [
+  {
+    version: 'v0.5',
+    date: '28 Dec 2026',
+    title: 'Coordinator Controls, Live Vault, Support & Feature Docs',
+    summary: 'Full Patient 360 milestone/invoice controls, private storage uploads, support ticketing, and live PDF-exportable feature documentation.',
+    items: [
+      {
+        area: 'Frontend',
+        name: 'Patient 360 Milestone & Invoice Actions',
+        details: 'Coordinators can update journey milestone statuses in real time and issue itemized patient invoices directly from the Patient 360 drawer.',
+        routeOrFile: '/ops',
+      },
+      {
+        area: 'Frontend',
+        name: 'Live Medical Document Vault',
+        details: 'Uploads files to the private "medical-documents" Supabase Storage bucket, saves metadata in onecare.medical_documents, and issues 60-second signed preview links.',
+        routeOrFile: '/documents',
+      },
+      {
+        area: 'Frontend',
+        name: 'Support & Incident Ticketing',
+        details: 'Patient complaint and escalation form with category, urgency levels, and ticket reference generation.',
+        routeOrFile: '/support',
+      },
+      {
+        area: 'Frontend',
+        name: 'Developed Features Document & PDF Export',
+        details: 'Live release log of everything built so far with 1-click Print/Save as PDF and Markdown (.md) download.',
+        routeOrFile: '/docs',
+      },
+    ],
+  },
+  {
+    version: 'v0.4',
+    date: '28 Dec 2026',
+    title: 'Hospitals & Doctors Directory, 22 Specialities & Responsive Polish',
+    summary: 'Replicated medical tourism hospital directory, 22 clinical specialities, doctor booking, and full desktop + mobile responsive layout.',
+    items: [
+      {
+        area: 'Frontend',
+        name: 'Hospitals Directory & Detail Pages',
+        details: '4-column search filter (Hospital Type -> Treatment -> City), Hero Banner, curated hospital sections, testimonials, Why Choose Us grid, and Tele-Consultation form.',
+        routeOrFile: '/hospitals',
+      },
+      {
+        area: 'Frontend',
+        name: '22 Medical Specialities with Custom Icons',
+        details: 'Expandable grid covering Ayurveda, Cardiac Surgery, Cardiology, Dentistry, Dermatology, ENT, Gastroenterology, Oncology, Orthopaedics, Urology, and more.',
+        routeOrFile: '/hospitals',
+      },
+      {
+        area: 'Frontend',
+        name: 'Doctor Directory & Consultation Booking',
+        details: 'Filterable specialist cards by city and speciality with experience, languages spoken, indicative fee, and consultation request modal.',
+        routeOrFile: '/doctors',
+      },
+      {
+        area: 'Frontend',
+        name: 'Desktop 4-Column Footer & OneCare India (Sandhya) Branding',
+        details: 'Responsive desktop top navigation, 4-column sky-gradient footer, and mobile-first bottom tab bar.',
+        routeOrFile: '/',
+      },
+    ],
+  },
+  {
+    version: 'v0.3',
+    date: '28 Dec 2026',
+    title: 'Core Patient Journey, Bookings & Operations Portal',
+    summary: 'End-to-end patient enquiry, journey timeline, stay/pickup/visa requests, invoices, and Operations Control Centre.',
+    items: [
+      {
+        area: 'Frontend',
+        name: 'Patient Home & Journey Tracker',
+        details: '12-column desktop / stacked mobile dashboard with Case summary, named coordinator card, active cities, and milestone timeline.',
+        routeOrFile: '/journey',
+      },
+      {
+        area: 'Frontend',
+        name: 'Travel, Stay, Pickup & Visa Services',
+        details: 'Interactive forms for hospital-nearby accommodation, airport pickup requests, and Medical Visa (MED) checklist.',
+        routeOrFile: '/services',
+      },
+      {
+        area: 'Frontend',
+        name: 'Invoices & Idempotent Payments',
+        details: 'Itemized patient invoices with Pay Now flow and Idempotency-Key support.',
+        routeOrFile: '/payments',
+      },
+      {
+        area: 'Backend',
+        name: 'Express REST API (/api/v1)',
+        details: 'Modular routes for enquiries, cases, documents, profile/attendants, bookings, and finance with Zod validation & audit logging.',
+        routeOrFile: 'server/src/index.ts',
+      },
+    ],
+  },
+  {
+    version: 'v0.2',
+    date: '28 Dec 2026',
+    title: 'Isolated Supabase "onecare" Schema & Real Patient/Admin Login',
+    summary: 'Dedicated PostgreSQL schema isolated from Solar CRM, exportable SQL bundle, and role-based authentication.',
+    items: [
+      {
+        area: 'Database',
+        name: 'Exportable Schema Bundle (onecare.*)',
+        details: 'Self-contained SQL with 20+ tables, 15 SRS roles, 5 launch cities, RLS policies, provision_onecare_user RPC, and submit_public_enquiry RPC.',
+        routeOrFile: 'supabase/ONECARE_SCHEMA_BUNDLE.sql',
+      },
+      {
+        area: 'Frontend',
+        name: 'Patient & Admin Authentication',
+        details: 'Real Supabase Email/Password sign-in & sign-up with Admin Setup Code protection and OpsRouteGuard.',
+        routeOrFile: '/login',
+      },
+    ],
+  },
+  {
+    version: 'v0.1',
+    date: '28 Dec 2026',
+    title: 'Architecture Blueprint & Bolt Sync Setup',
+    summary: 'Initial SRS analysis, system architecture document, and Bolt-compatible monorepo.',
+    items: [
+      {
+        area: 'DevOps',
+        name: 'Architecture Spec & Bolt Sync Script',
+        details: 'Full technical blueprint and sync.cjs script for 1-command GitHub-to-Bolt synchronization.',
+        routeOrFile: 'ARCHITECTURE_AND_TECH_SPEC.md',
+      },
+    ],
+  },
+];

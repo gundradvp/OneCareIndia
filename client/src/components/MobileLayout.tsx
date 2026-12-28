@@ -11,6 +11,7 @@ import {
   LogOut,
   Phone,
   Mail,
+  FileCode2,
 } from 'lucide-react';
 import { useAuth } from '../lib/AuthContext';
 
@@ -84,6 +85,15 @@ export function MobileLayout({ children }: MobileLayoutProps) {
           </nav>
 
           <div className="flex items-center gap-2 shrink-0">
+            <Link
+              to="/docs"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-medium bg-sky-50 text-sky-700 hover:bg-sky-100 transition print:hidden"
+              title="View Developed Features & Export PDF"
+            >
+              <FileCode2 className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Build Docs</span>
+            </Link>
+
             {isStaff && (
               <Link
                 to={isOps ? '/' : '/ops'}
@@ -162,10 +172,10 @@ export function MobileLayout({ children }: MobileLayoutProps) {
               {/* Col 3: Policy & Packages */}
               <div className="space-y-2.5 text-xs text-slate-700">
                 <Link to="/payments" className="block hover:text-sky-600 transition">Packages &amp; Invoices</Link>
+                <Link to="/docs" className="block hover:text-sky-600 transition">Developed Features (PDF)</Link>
+                <Link to="/support" className="block hover:text-sky-600 transition">Support &amp; Escalations</Link>
                 <a href="#terms" className="block hover:text-sky-600 transition">Terms &amp; Conditions</a>
                 <a href="#privacy" className="block hover:text-sky-600 transition">Privacy Policy</a>
-                <a href="#disclaimer" className="block hover:text-sky-600 transition">Disclaimer</a>
-                <Link to="/enquiry" className="block hover:text-sky-600 transition">FAQ</Link>
               </div>
 
               {/* Col 4: Get in touch */}
