@@ -4,7 +4,7 @@
   "private": true,
   "description": "OneCare India — Integrated Medical Tourism & Patient Care Management Platform",
   "scripts": {
-    "dev": "concurrently -n CLIENT,SERVER -c cyan,green \"npm --prefix client run dev\" \"npm --prefix server run dev\"",
+    "dev": "concurrently -n CLIENT,SERVER -c cyan,green \"npm --prefix client run dev\" \"node -e \\\"setTimeout(()=>{},2000)\\\" && npm --prefix server run dev\"",
     "dev:client": "npm --prefix client run dev",
     "dev:server": "npm --prefix server run dev",
     "build": "npm --prefix client run build && npm --prefix server run build && node -e \"const fs=require('fs');fs.rmSync('dist',{recursive:true,force:true});fs.cpSync('client/dist','dist',{recursive:true})\"",

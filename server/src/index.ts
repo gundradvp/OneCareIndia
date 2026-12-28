@@ -11,7 +11,12 @@ import { documentsRouter } from './routes/documents.js';
 
 const app = express();
 
-app.use(helmet());
+app.use(
+  helmet({
+    frameguard: false,
+    crossOriginResourcePolicy: false,
+  })
+);
 app.use(cors({ origin: env.CLIENT_ORIGIN, credentials: true }));
 app.use(express.json({ limit: '2mb' }));
 
