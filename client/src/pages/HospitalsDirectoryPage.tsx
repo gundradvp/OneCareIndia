@@ -41,6 +41,8 @@ import {
   type HospitalRecord,
   type SpecialityItem,
 } from '../data/hospitalsCatalog';
+import { BLOG_POSTS } from '../data/blogsCatalog';
+import { BlogIllustration } from '../components/BlogIllustration';
 import { supabase } from '../lib/supabase';
 import { apiFetch } from '../lib/api';
 
@@ -478,7 +480,45 @@ export function HospitalsDirectoryPage() {
         </div>
       </section>
 
-      {/* 7. Free Tele-Consultation Lead Form */}
+      {/* 7. Blogs Section */}
+      <section className="space-y-6 pt-4">
+        <h2 className="text-2xl font-bold text-center text-sky-500">Blogs</h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {BLOG_POSTS.slice(0, 3).map((post) => (
+            <div
+              key={post.slug}
+              className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md transition flex flex-col justify-between text-center"
+            >
+              <div>
+                <BlogIllustration theme={post.theme} category={post.category} />
+                <div className="p-4">
+                  <h3 className="text-sm font-bold text-slate-900 line-clamp-2 leading-snug">
+                    {post.title}
+                  </h3>
+                </div>
+              </div>
+              <div className="pb-4">
+                <Link
+                  to={`/blogs/${post.slug}`}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-sky-600 hover:underline"
+                >
+                  Read More <ChevronRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="text-center">
+          <Link
+            to="/blogs"
+            className="inline-flex items-center gap-1 px-6 py-2.5 rounded-md bg-white border border-slate-200 shadow-sm text-xs font-semibold text-slate-800 hover:bg-sky-50 transition"
+          >
+            View more <ChevronRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+      </section>
+
+      {/* 8. Free Tele-Consultation Lead Form */}
       <section id="tele-consultation" className="max-w-2xl mx-auto bg-white rounded-xl shadow-lg border border-slate-100 p-6 md:p-8 space-y-5">
         <div className="text-center space-y-1">
           <h2 className="text-xl md:text-2xl font-bold text-sky-500">Need Help? We will assist you!</h2>

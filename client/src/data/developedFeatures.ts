@@ -13,6 +13,26 @@ export interface FeatureRelease {
 
 export const DEVELOPED_FEATURES: FeatureRelease[] = [
   {
+    version: 'v0.8',
+    date: '28 Dec 2026',
+    title: 'Original Medical Travel Blogs & Copyright-Free SVG Art',
+    summary: '8 original medical tourism guides with custom SVG editorial illustrations, category filtering, and Hospitals directory preview.',
+    items: [
+      {
+        area: 'Frontend',
+        name: 'Medical Travel Blogs & Article Reader',
+        details: '8 original guides (Medical Visa, JCI vs NABH, Indicative Estimates, Cardiac, Orthopaedics, Oncology, Transplant, Ayurveda) with search & topic filter.',
+        routeOrFile: '/blogs',
+      },
+      {
+        area: 'Frontend',
+        name: 'Copyright-Free Custom SVG Illustrations',
+        details: 'Lightweight, bundled geometric SVG & icon illustrations per article category with zero external copyright or hotlink issues.',
+        routeOrFile: 'client/src/components/BlogIllustration.tsx',
+      },
+    ],
+  },
+  {
     version: 'v0.7',
     date: '28 Dec 2026',
     title: 'Treatment Estimates, Home Nursing, Pharmacy & Flight Itinerary',

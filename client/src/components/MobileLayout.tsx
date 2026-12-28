@@ -41,6 +41,7 @@ const DESKTOP_NAV_ITEMS = [
   { to: '/', key: 'home', authOnly: false },
   { to: '/hospitals', key: 'hospitals', authOnly: false },
   { to: '/doctors', key: 'doctors', authOnly: false },
+  { to: '/blogs', key: 'blogs', authOnly: false },
   { to: '/journey', key: 'journey', authOnly: true },
   { to: '/services', key: 'services', authOnly: false },
   { to: '/documents', key: 'documents', authOnly: true },
@@ -199,6 +200,7 @@ export function MobileLayout({ children }: MobileLayoutProps) {
               <div className="space-y-2.5 text-xs text-slate-700">
                 <Link to="/hospitals" className="block hover:text-sky-600 transition">Partner Hospitals</Link>
                 <Link to="/doctors" className="block hover:text-sky-600 transition">Find Specialists</Link>
+                <Link to="/blogs" className="block hover:text-sky-600 transition">Medical Travel Blogs</Link>
                 <Link to="/enquiry" className="block hover:text-sky-600 transition">Contact Us</Link>
                 <Link to="/services" className="block hover:text-sky-600 transition">Travel &amp; Stay</Link>
                 {isAuthenticated && (

@@ -17,6 +17,8 @@ import { SupportPage } from './pages/SupportPage';
 import { FeatureDocsPage } from './pages/FeatureDocsPage';
 import { PrivacyAttendantsPage } from './pages/PrivacyAttendantsPage';
 import { PartnerPortalPage } from './pages/PartnerPortalPage';
+import { BlogsPage } from './pages/BlogsPage';
+import { BlogDetailPage } from './pages/BlogDetailPage';
 
 function PatientRouteGuard({ children }: { children: React.ReactNode }) {
   const { session, loading, isConfigured } = useAuth();
@@ -43,6 +45,8 @@ export function App() {
             <Route path="/hospitals" element={<HospitalsDirectoryPage />} />
             <Route path="/hospitals/:slug" element={<HospitalDetailPage />} />
             <Route path="/doctors" element={<DoctorsDirectoryPage />} />
+            <Route path="/blogs" element={<BlogsPage />} />
+            <Route path="/blogs/:slug" element={<BlogDetailPage />} />
             <Route
               path="/support"
               element={
