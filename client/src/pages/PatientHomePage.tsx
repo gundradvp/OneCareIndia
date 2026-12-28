@@ -75,22 +75,30 @@ export function PatientHomePage() {
       </section>
 
       {/* Quick Actions */}
-      <section className="grid grid-cols-2 gap-3">
+      <section className="grid grid-cols-3 gap-2.5">
         <Link
           to="/documents"
-          className="bg-white rounded-2xl border border-slate-200 p-3.5 hover:border-brand-500 transition"
+          className="bg-white rounded-2xl border border-slate-200 p-3 hover:border-brand-500 transition"
         >
-          <ShieldCheck className="w-5 h-5 text-brand-600 mb-2" />
+          <ShieldCheck className="w-5 h-5 text-brand-600 mb-1.5" />
           <p className="text-xs font-semibold text-slate-900">Medical Vault</p>
-          <p className="text-[11px] text-slate-500 mt-0.5">Consent-protected uploads</p>
+          <p className="text-[11px] text-slate-500 mt-0.5">Reports &amp; consent</p>
         </Link>
         <Link
           to="/services"
-          className="bg-white rounded-2xl border border-slate-200 p-3.5 hover:border-brand-500 transition"
+          className="bg-white rounded-2xl border border-slate-200 p-3 hover:border-brand-500 transition"
         >
-          <Plane className="w-5 h-5 text-brand-600 mb-2" />
+          <Plane className="w-5 h-5 text-brand-600 mb-1.5" />
           <p className="text-xs font-semibold text-slate-900">Travel &amp; Stay</p>
-          <p className="text-[11px] text-slate-500 mt-0.5">Visa, pickup &amp; hotels</p>
+          <p className="text-[11px] text-slate-500 mt-0.5">Visa, pickup, stay</p>
+        </Link>
+        <Link
+          to="/payments"
+          className="bg-white rounded-2xl border border-slate-200 p-3 hover:border-brand-500 transition"
+        >
+          <Calendar className="w-5 h-5 text-brand-600 mb-1.5" />
+          <p className="text-xs font-semibold text-slate-900">Invoices</p>
+          <p className="text-[11px] text-slate-500 mt-0.5">Quotes &amp; pay</p>
         </Link>
       </section>
 

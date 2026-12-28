@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Users, Clock, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Users, Clock, AlertTriangle, CheckCircle2, X, Send } from 'lucide-react';
 import { apiFetch } from '../lib/api';
 
 interface OpsCaseRow {
@@ -15,8 +15,16 @@ interface OpsCaseRow {
   status: string;
 }
 
+interface CaseDetail extends OpsCaseRow {
+  milestones?: Array<{ milestone_id: string; category: string; title: string; status: string }>;
+}
+
 export function OpsDashboardPage() {
   const [cases, setCases] = useState<OpsCaseRow[]>([]);
+  const [selectedCase, setSelectedCase] = useState<CaseDetail | null>(null);
+  const [noteText, setNoteText] = useState('');
+  const [noteVisibility, setNoteVisibility] = useState<'internal' | 'patient_visible'>('internal');
+  const [notesLog, setNotesLog] = useState<Array<{ content: string; visibility: string }>>([]);
 
   useEffect(() => {
     apiFetch<OpsCaseRow[]>('/cases')
@@ -24,18 +32,36 @@ export function OpsDashboardPage() {
       .catch(() => setCases([]));
   }, []);
 
+  async function openCase360(row: OpsCaseRow) {
+    try {
+      const detail = await apiFetch<CaseDetail>(`/cases/${row.case_id}`);
+      setSelectedCase(detail);
+    } catch {
+      setSelectedCase(row);
+    }
+  }
+
+  async function handleAddNote(e: React.FormEvent) {
+    e.preventDefault();
+    if (!selectedCase || !noteText.trim()) return;
+    await apiFetch(`/cases/${selectedCase.case_id}/notes`, {
+      method: 'POST',
+      body: JSON.stringify({ content: noteText, visibility: noteVisibility }),
+    });
+    setNotesLog((prev) => [{ content: noteText, visibility: noteVisibility }, ...prev]);
+    setNoteText('');
+  }
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-        <div>
-          <h1 className="text-xl font-bold text-slate-900">Operations Control Centre</h1>
-          <p className="text-xs text-slate-500">
-            Centralized oversight across Chennai, Hyderabad, Bengaluru, Delhi &amp; Mumbai
-          </p>
-        </div>
+      <div>
+        <h1 className="text-xl font-bold text-slate-900">Operations Control Centre</h1>
+        <p className="text-xs text-slate-500">
+          Centralized oversight across Chennai, Hyderabad, Bengaluru, Delhi &amp; Mumbai
+        </p>
       </div>
 
-      {/* Suggested Dashboard KPIs (SRS Section 7.2) */}
+      {/* Dashboard KPIs (SRS Section 7.2) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="bg-white rounded-2xl border border-slate-200 p-4">
           <div className="flex items-center justify-between text-slate-500 text-xs">
@@ -70,7 +96,7 @@ export function OpsDashboardPage() {
       {/* Case Queue Table */}
       <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
         <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-slate-900">Enquiry &amp; Case Inbox</h2>
+          <h2 className="text-sm font-semibold text-slate-900">Enquiry &amp; Case Inbox (Click row for Patient 360)</h2>
           <span className="text-xs text-slate-500">{cases.length} records</span>
         </div>
         <div className="overflow-x-auto">
@@ -87,7 +113,11 @@ export function OpsDashboardPage() {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {cases.map((c) => (
-                <tr key={c.case_id} className="hover:bg-slate-50">
+                <tr
+                  key={c.case_id}
+                  onClick={() => openCase360(c)}
+                  className="hover:bg-brand-50/50 cursor-pointer transition"
+                >
                   <td className="px-4 py-3 font-medium text-brand-700">{c.case_number}</td>
                   <td className="px-4 py-3 text-slate-900">
                     {c.patient_name ?? c.patients?.full_name ?? 'Patient'}
@@ -112,6 +142,84 @@ export function OpsDashboardPage() {
           </table>
         </div>
       </div>
+
+      {/* Patient 360 Drawer */}
+      {selectedCase && (
+        <div className="fixed inset-0 z-50 bg-slate-900/40 flex justify-end">
+          <div className="w-full max-w-md bg-white h-full overflow-y-auto p-5 space-y-4 shadow-xl">
+            <div className="flex items-start justify-between border-b border-slate-200 pb-3">
+              <div>
+                <p className="text-xs font-semibold text-brand-600">{selectedCase.case_number}</p>
+                <h3 className="text-base font-bold text-slate-900">
+                  {selectedCase.patient_name ?? selectedCase.patients?.full_name}
+                </h3>
+                <p className="text-xs text-slate-500">
+                  {selectedCase.treatment_category} • {selectedCase.city_preference ?? selectedCase.cities?.name}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedCase(null)}
+                className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-2">
+              <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                Journey Milestones
+              </h4>
+              {(selectedCase.milestones ?? []).map((m) => (
+                <div key={m.milestone_id} className="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 text-xs">
+                  <div>
+                    <p className="font-medium text-slate-900">{m.title}</p>
+                    <p className="text-[11px] text-slate-500">{m.category}</p>
+                  </div>
+                  <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-medium">
+                    {m.status}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            <form onSubmit={handleAddNote} className="space-y-2 pt-2 border-t border-slate-200">
+              <div className="flex items-center justify-between">
+                <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-500">Add Case Note</h4>
+                <select
+                  value={noteVisibility}
+                  onChange={(e) => setNoteVisibility(e.target.value as 'internal' | 'patient_visible')}
+                  className="text-[11px] border border-slate-300 rounded-lg px-2 py-1"
+                >
+                  <option value="internal">Internal Only</option>
+                  <option value="patient_visible">Patient Visible</option>
+                </select>
+              </div>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={noteText}
+                  onChange={(e) => setNoteText(e.target.value)}
+                  placeholder="Write coordination update..."
+                  className="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                />
+                <button
+                  type="submit"
+                  className="px-3 py-2 rounded-xl bg-brand-600 text-white text-xs font-semibold inline-flex items-center gap-1"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              {notesLog.map((n, i) => (
+                <div key={i} className="p-2 rounded-lg bg-slate-50 text-xs text-slate-700">
+                  <span className="text-[10px] font-semibold uppercase text-slate-500 mr-1.5">[{n.visibility}]</span>
+                  {n.content}
+                </div>
+              ))}
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

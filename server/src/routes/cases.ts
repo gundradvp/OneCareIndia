@@ -155,3 +155,97 @@ casesRouter.patch(
     res.json({ success: true, data });
   }
 );
+
+const addNoteSchema = z.object({
+  content: z.string().min(2),
+  visibility: z.enum(['internal', 'patient_visible']).default('internal'),
+  noteType: z.string().default('general'),
+});
+
+casesRouter.post('/:id/notes', verifyAuth, async (req: AuthenticatedRequest, res) => {
+  const parsed = addNoteSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ success: false, error: { code: 'VALIDATION_ERROR', message: 'Note content required' } });
+    return;
+  }
+
+  const supabase = getSupabaseAdmin();
+  if (!supabase) {
+    res.status(201).json({
+      success: true,
+      data: {
+        note_id: `note-${Date.now()}`,
+        case_id: req.params.id,
+        content: parsed.data.content,
+        visibility: parsed.data.visibility,
+        created_at: new Date().toISOString(),
+      },
+    });
+    return;
+  }
+
+  const { data, error } = await supabase
+    .from('case_notes')
+    .insert({
+      case_id: req.params.id,
+      author_id: req.user?.id,
+      content: parsed.data.content,
+      visibility: parsed.data.visibility,
+      note_type: parsed.data.noteType,
+    })
+    .select('*')
+    .single();
+
+  if (error) {
+    res.status(500).json({ success: false, error: { code: 'DB_ERROR', message: error.message } });
+    return;
+  }
+
+  res.status(201).json({ success: true, data });
+});
+
+const milestoneUpdateSchema = z.object({
+  status: z.enum(['Pending', 'In Review', 'Scheduled', 'Completed', 'Cancelled']),
+  notes: z.string().optional(),
+});
+
+casesRouter.patch(
+  '/:caseId/milestones/:milestoneId',
+  verifyAuth,
+  requireRole(['patient_coordinator', 'medical_coordinator', 'city_ops_manager', 'super_admin']),
+  async (req: AuthenticatedRequest, res) => {
+    const parsed = milestoneUpdateSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ success: false, error: { code: 'VALIDATION_ERROR', message: 'Invalid milestone status' } });
+      return;
+    }
+
+    const supabase = getSupabaseAdmin();
+    if (!supabase) {
+      res.json({
+        success: true,
+        data: { milestone_id: req.params.milestoneId, status: parsed.data.status },
+      });
+      return;
+    }
+
+    const { data, error } = await supabase
+      .from('journey_milestones')
+      .update({
+        status: parsed.data.status,
+        notes: parsed.data.notes ?? null,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('milestone_id', req.params.milestoneId)
+      .eq('case_id', req.params.caseId)
+      .select('*')
+      .single();
+
+    if (error) {
+      res.status(500).json({ success: false, error: { code: 'DB_ERROR', message: error.message } });
+      return;
+    }
+
+    res.json({ success: true, data });
+  }
+);

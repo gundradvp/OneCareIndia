@@ -29,6 +29,29 @@ const STATIC_DEMO_CASES = [
   },
 ];
 
+const STATIC_DEMO_INVOICES = [
+  {
+    invoice_id: 'inv-demo-1',
+    invoice_number: 'OCI-INV-2026-0081',
+    case_number: 'OCI-2026-1042',
+    description: 'OneCare Coordination Package + Airport Transfer (Chennai)',
+    amount_due: 25000,
+    currency: 'INR',
+    due_date: '2026-12-31',
+    status: 'Unpaid',
+  },
+  {
+    invoice_id: 'inv-demo-2',
+    invoice_number: 'OCI-INV-2026-0074',
+    case_number: 'OCI-2026-1042',
+    description: 'Apollo Chennai — Video Consultation Fee (Pass-through)',
+    amount_due: 2500,
+    currency: 'INR',
+    due_date: '2026-12-27',
+    status: 'Paid',
+  },
+];
+
 function getStaticFallback<T>(path: string, method?: string): T | null {
   if (path.startsWith('/directory/hospitals')) {
     const q = new URLSearchParams(path.split('?')[1] ?? '');
@@ -40,6 +63,29 @@ function getStaticFallback<T>(path: string, method?: string): T | null {
   }
   if (path === '/cases') {
     return STATIC_DEMO_CASES as unknown as T;
+  }
+  if (path.startsWith('/cases/') && path.endsWith('/notes') && method === 'POST') {
+    return { note_id: `note-${Date.now()}`, created_at: new Date().toISOString() } as unknown as T;
+  }
+  if (path.startsWith('/cases/')) {
+    return {
+      ...STATIC_DEMO_CASES[0],
+      milestones: [
+        { milestone_id: 'm1', category: 'Enquiry', title: 'Enquiry Submitted & Acknowledged', status: 'Completed' },
+        { milestone_id: 'm2', category: 'Medical review', title: 'Records Shared with Apollo Chennai', status: 'In Review' },
+        { milestone_id: 'm3', category: 'Consultation', title: 'Video Consultation Scheduled', status: 'Scheduled' },
+        { milestone_id: 'm4', category: 'Travel', title: 'Medical Visa & Airport Pickup', status: 'Pending' },
+      ],
+    } as unknown as T;
+  }
+  if (path === '/finance/invoices') {
+    return STATIC_DEMO_INVOICES as unknown as T;
+  }
+  if (path.startsWith('/finance/invoices/') && path.endsWith('/pay') && method === 'POST') {
+    return { status: 'Paid', gateway_reference: `rzp_demo_${Date.now()}` } as unknown as T;
+  }
+  if (path.startsWith('/bookings/') && method === 'POST') {
+    return { id: `req-${Date.now()}`, status: 'Requested' } as unknown as T;
   }
   if (path === '/enquiries' && method === 'POST') {
     return {

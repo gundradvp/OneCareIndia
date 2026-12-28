@@ -8,6 +8,9 @@ import { directoryRouter } from './routes/directory.js';
 import { enquiriesRouter } from './routes/enquiries.js';
 import { casesRouter } from './routes/cases.js';
 import { documentsRouter } from './routes/documents.js';
+import { profileRouter } from './routes/profile.js';
+import { bookingsRouter } from './routes/bookings.js';
+import { financeRouter } from './routes/finance.js';
 
 const app = express();
 
@@ -33,6 +36,9 @@ app.use('/api/v1/directory', directoryRouter);
 app.use('/api/v1/enquiries', enquiriesRouter);
 app.use('/api/v1/cases', casesRouter);
 app.use('/api/v1/documents', documentsRouter);
+app.use('/api/v1', profileRouter);
+app.use('/api/v1/bookings', bookingsRouter);
+app.use('/api/v1/finance', financeRouter);
 
 app.listen(env.PORT, () => {
   console.log(`OneCare India API listening on http://localhost:${env.PORT}`);
