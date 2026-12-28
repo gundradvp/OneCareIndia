@@ -1,6 +1,19 @@
-import { CheckCircle2, Clock, Circle, MessageSquare } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { CheckCircle2, Clock, Circle, MessageSquare, FileSpreadsheet } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useActivePatientCase } from '../hooks/useActivePatientCase';
+import { supabase } from '../lib/supabase';
+
+interface EstimateItem {
+  estimate_id: string;
+  currency: string;
+  amount: number;
+  inclusions: string;
+  exclusions: string;
+  valid_until: string;
+  status: string;
+  hospitals?: { name: string };
+}
 
 const FALLBACK_MILESTONES = [
   { milestone_id: 'f1', category: 'Enquiry', title: 'Enquiry Submitted & Acknowledged', status: 'Completed' },
@@ -11,7 +24,29 @@ const FALLBACK_MILESTONES = [
 
 export function JourneyPage() {
   const { activeCase, loading } = useActivePatientCase();
+  const [estimates, setEstimates] = useState<EstimateItem[]>([]);
   const milestones = activeCase?.milestones?.length ? activeCase.milestones : FALLBACK_MILESTONES;
+
+  useEffect(() => {
+    if (!supabase || !activeCase?.case_id) return;
+    supabase
+      .from('treatment_estimates')
+      .select('estimate_id, currency, amount, inclusions, exclusions, valid_until, status, hospitals(name)')
+      .eq('case_id', activeCase.case_id)
+      .order('created_at', { ascending: false })
+      .then(({ data }) => {
+        if (data) setEstimates(data as unknown as EstimateItem[]);
+      });
+  }, [activeCase?.case_id]);
+
+  async function respondEstimate(estimateId: string, nextStatus: 'Accepted' | 'Revised') {
+    if (supabase) {
+      await supabase.from('treatment_estimates').update({ status: nextStatus }).eq('estimate_id', estimateId);
+    }
+    setEstimates((prev) =>
+      prev.map((e) => (e.estimate_id === estimateId ? { ...e, status: nextStatus } : e))
+    );
+  }
 
   return (
     <div className="max-w-3xl mx-auto space-y-4">
@@ -72,6 +107,59 @@ export function JourneyPage() {
           );
         })}
       </div>
+
+      {/* Indicative Treatment Estimates Comparison (SRS Section 2.4) */}
+      {estimates.length > 0 && (
+        <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-semibold text-slate-900 flex items-center gap-1.5">
+              <FileSpreadsheet className="w-4 h-4 text-sky-600" />
+              Indicative Treatment Estimates
+            </h2>
+            <span className="text-[11px] text-slate-500">Subject to clinical evaluation</span>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {estimates.map((est) => (
+              <div key={est.estimate_id} className="rounded-xl border border-slate-200 p-4 space-y-2">
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-bold text-slate-900">{est.hospitals?.name ?? 'Partner Hospital'}</p>
+                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700">
+                    {est.status}
+                  </span>
+                </div>
+                <p className="text-lg font-extrabold text-brand-700">
+                  {est.currency} {Number(est.amount).toLocaleString('en-IN')}
+                </p>
+                <p className="text-[11px] text-slate-600">
+                  <strong>Inclusions:</strong> {est.inclusions}
+                </p>
+                <p className="text-[11px] text-slate-500">
+                  <strong>Exclusions:</strong> {est.exclusions}
+                </p>
+                <p className="text-[11px] text-slate-400">Valid until: {est.valid_until}</p>
+                {est.status !== 'Accepted' && (
+                  <div className="flex gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => respondEstimate(est.estimate_id, 'Accepted')}
+                      className="flex-1 py-1.5 rounded-lg bg-brand-600 text-white text-xs font-semibold hover:bg-brand-700"
+                    >
+                      Accept Estimate
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => respondEstimate(est.estimate_id, 'Revised')}
+                      className="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                    >
+                      Request Revision
+                    </button>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {activeCase && activeCase.notes.length > 0 && (
         <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">

@@ -35,6 +35,13 @@ export function OpsDashboardPage() {
   const [invAmount, setInvAmount] = useState('15000');
   const [invSaved, setInvSaved] = useState<string | null>(null);
 
+  // Quick Treatment Estimate form in Patient 360
+  const [estAmount, setEstAmount] = useState('350000');
+  const [estCurrency, setEstCurrency] = useState('INR');
+  const [estInclusions, setEstInclusions] = useState('Surgery, 5 days room stay, standard consumables');
+  const [estExclusions, setEstExclusions] = useState('Extra ICU days, non-standard implants, travel');
+  const [estSaved, setEstSaved] = useState<string | null>(null);
+
   useEffect(() => {
     async function loadCases() {
       if (supabase) {
@@ -57,6 +64,7 @@ export function OpsDashboardPage() {
 
   async function openCase360(row: OpsCaseRow) {
     setInvSaved(null);
+    setEstSaved(null);
     if (supabase) {
       const { data: milestones } = await supabase
         .from('journey_milestones')
@@ -140,6 +148,32 @@ export function OpsDashboardPage() {
     }
     setNotesLog((prev) => [{ content: noteText, visibility: noteVisibility }, ...prev]);
     setNoteText('');
+  }
+
+  async function handleIssueEstimate(e: React.FormEvent) {
+    e.preventDefault();
+    if (!selectedCase) return;
+    if (supabase) {
+      const { data: hosp } = await supabase.from('hospitals').select('hospital_id').limit(1).maybeSingle();
+      if (hosp) {
+        const { error } = await supabase.from('treatment_estimates').insert({
+          case_id: selectedCase.case_id,
+          hospital_id: hosp.hospital_id,
+          currency: estCurrency,
+          amount: Number(estAmount) || 0,
+          is_indicative: true,
+          inclusions: estInclusions,
+          exclusions: estExclusions,
+          valid_until: new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10),
+          status: 'Shared with Patient',
+        });
+        if (!error) {
+          setEstSaved(`Indicative estimate (${estCurrency} ${estAmount}) shared!`);
+          return;
+        }
+      }
+    }
+    setEstSaved(`Indicative estimate (${estCurrency} ${estAmount}) shared (demo)`);
   }
 
   return (
@@ -289,6 +323,49 @@ export function OpsDashboardPage() {
                 </div>
               ))}
             </div>
+
+            {/* Issue Indicative Treatment Estimate */}
+            <form onSubmit={handleIssueEstimate} className="space-y-2 pt-2 border-t border-slate-200">
+              <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                Issue Indicative Treatment Estimate
+              </h4>
+              <div className="flex gap-2">
+                <select
+                  value={estCurrency}
+                  onChange={(e) => setEstCurrency(e.target.value)}
+                  className="rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs bg-white"
+                >
+                  <option value="INR">INR</option>
+                  <option value="USD">USD</option>
+                  <option value="AED">AED</option>
+                </select>
+                <input
+                  type="number"
+                  value={estAmount}
+                  onChange={(e) => setEstAmount(e.target.value)}
+                  className="flex-1 rounded-xl border border-slate-300 px-3 py-1.5 text-xs"
+                  placeholder="Amount"
+                />
+                <button type="submit" className="px-3 py-1.5 rounded-xl bg-brand-600 text-white text-xs font-semibold hover:bg-brand-700">
+                  Share
+                </button>
+              </div>
+              <input
+                type="text"
+                value={estInclusions}
+                onChange={(e) => setEstInclusions(e.target.value)}
+                placeholder="Inclusions"
+                className="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs"
+              />
+              <input
+                type="text"
+                value={estExclusions}
+                onChange={(e) => setEstExclusions(e.target.value)}
+                placeholder="Exclusions"
+                className="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs"
+              />
+              {estSaved && <p className="text-[11px] text-emerald-700 font-medium">{estSaved}</p>}
+            </form>
 
             {/* Issue Invoice */}
             <form onSubmit={handleCreateInvoice} className="space-y-2 pt-2 border-t border-slate-200">

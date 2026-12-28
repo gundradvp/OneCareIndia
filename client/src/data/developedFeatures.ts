@@ -13,6 +13,32 @@ export interface FeatureRelease {
 
 export const DEVELOPED_FEATURES: FeatureRelease[] = [
   {
+    version: 'v0.7',
+    date: '28 Dec 2026',
+    title: 'Treatment Estimates, Home Nursing, Pharmacy & Flight Itinerary',
+    summary: 'Indicative treatment estimate comparison with patient acceptance, plus home nursing, pharmacy delivery, and flight itinerary logging.',
+    items: [
+      {
+        area: 'Frontend',
+        name: 'Treatment Estimate Issuing & Comparison',
+        details: 'Coordinators issue multi-currency estimates (INR/USD/AED) with inclusions/exclusions from Patient 360; patients compare and Accept or Request Revision on /journey.',
+        routeOrFile: '/journey',
+      },
+      {
+        area: 'Frontend',
+        name: 'Home Nursing & Pharmacy Delivery',
+        details: 'Dedicated request workflows on /services for post-operative nursing visits, physiotherapy, and prescription pharmacy delivery.',
+        routeOrFile: '/services',
+      },
+      {
+        area: 'Frontend',
+        name: 'Flight Arrival Itinerary Logging',
+        details: 'Capture origin city, flight number, arrival date, and terminal on /services to link with airport pickup dispatch.',
+        routeOrFile: '/services',
+      },
+    ],
+  },
+  {
     version: 'v0.6',
     date: '28 Dec 2026',
     title: 'Live Patient Sync, Family/Consent Center, Partner Portal & Multilingual UI',
