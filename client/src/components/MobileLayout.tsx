@@ -6,7 +6,6 @@ import {
   Building2,
   FileText,
   LifeBuoy,
-  ShieldAlert,
   LayoutGrid,
   LogIn,
   LogOut,
@@ -114,14 +113,6 @@ export function MobileLayout({ children }: MobileLayoutProps) {
           </div>
         </div>
       </header>
-
-      {/* Clinical Safety Boundary Banner (SRS Section 11.3) */}
-      <div className="bg-amber-50 border-b border-amber-200 px-4 py-1.5 text-[11px] text-amber-900 flex items-center justify-center gap-1.5">
-        <ShieldAlert className="w-3.5 h-3.5 shrink-0 text-amber-700" />
-        <span>
-          Coordination platform only — not an emergency service or clinical substitute. In emergencies, call 112 / local hospital.
-        </span>
-      </div>
 
       {/* Main Content: Mobile-first full width, spacious max-w-6xl on desktop */}
       <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 pb-24 lg:pb-10">
