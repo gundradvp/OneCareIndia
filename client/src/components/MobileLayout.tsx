@@ -9,6 +9,8 @@ import {
   LayoutGrid,
   LogIn,
   LogOut,
+  Phone,
+  Mail,
 } from 'lucide-react';
 import { useAuth } from '../lib/AuthContext';
 
@@ -118,6 +120,79 @@ export function MobileLayout({ children }: MobileLayoutProps) {
       <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 pb-24 lg:pb-10">
         {children}
       </main>
+
+      {/* Desktop Footer */}
+      {!isOps && (
+        <footer className="hidden lg:block bg-gradient-to-b from-white via-sky-50/70 to-sky-100 border-t border-slate-200/80 pt-12 pb-6">
+          <div className="max-w-6xl mx-auto px-8">
+            <div className="grid grid-cols-4 gap-10 pb-10">
+              {/* Col 1: Brand & Socials */}
+              <div className="space-y-3">
+                <Link to="/" className="flex items-center gap-2.5">
+                  <div className="w-10 h-10 rounded-xl bg-brand-600 text-white font-bold flex items-center justify-center text-base shadow-xs">
+                    OC
+                  </div>
+                  <span className="text-base font-bold text-slate-900">OneCare India (Sandhya)</span>
+                </Link>
+                <p className="text-xs text-slate-600">Your Path to Wellness Starts Here</p>
+                <div className="flex items-center gap-2 pt-1">
+                  {['f', 'ig', 'X', 'in', 'yt'].map((label) => (
+                    <a
+                      key={label}
+                      href="#top"
+                      aria-label={label}
+                      className="w-7 h-7 rounded-full bg-sky-500 text-white text-[11px] font-bold flex items-center justify-center hover:bg-sky-600 transition"
+                    >
+                      {label}
+                    </a>
+                  ))}
+                </div>
+              </div>
+
+              {/* Col 2: Company Links */}
+              <div className="space-y-2.5 text-xs text-slate-700">
+                <Link to="/hospitals" className="block hover:text-sky-600 transition">Partner Hospitals</Link>
+                <Link to="/enquiry" className="block hover:text-sky-600 transition">Contact Us</Link>
+                <Link to="/services" className="block hover:text-sky-600 transition">Travel &amp; Stay</Link>
+                <Link to="/journey" className="block hover:text-sky-600 transition">Patient Journey</Link>
+                <Link to="/documents" className="block hover:text-sky-600 transition">Medical Vault</Link>
+              </div>
+
+              {/* Col 3: Policy & Packages */}
+              <div className="space-y-2.5 text-xs text-slate-700">
+                <Link to="/payments" className="block hover:text-sky-600 transition">Packages &amp; Invoices</Link>
+                <a href="#terms" className="block hover:text-sky-600 transition">Terms &amp; Conditions</a>
+                <a href="#privacy" className="block hover:text-sky-600 transition">Privacy Policy</a>
+                <a href="#disclaimer" className="block hover:text-sky-600 transition">Disclaimer</a>
+                <Link to="/enquiry" className="block hover:text-sky-600 transition">FAQ</Link>
+              </div>
+
+              {/* Col 4: Get in touch */}
+              <div className="space-y-3">
+                <p className="text-sm font-semibold text-slate-900">Get in touch!</p>
+                <a
+                  href="tel:+914400000000"
+                  className="flex items-center gap-2 text-xs text-slate-700 hover:text-sky-600 transition"
+                >
+                  <Phone className="w-4 h-4 text-sky-600 shrink-0" />
+                  <span>+91 44 0000 0000</span>
+                </a>
+                <a
+                  href="mailto:care@onecareindia.in"
+                  className="flex items-center gap-2 text-xs text-slate-700 hover:text-sky-600 transition"
+                >
+                  <Mail className="w-4 h-4 text-sky-600 shrink-0" />
+                  <span>care@onecareindia.in</span>
+                </a>
+              </div>
+            </div>
+
+            <div className="border-t border-sky-200/70 pt-4 text-center text-[11px] text-slate-500">
+              Copyright © {new Date().getFullYear()} OneCare India (Sandhya). All Rights Reserved.
+            </div>
+          </div>
+        </footer>
+      )}
 
       {/* Mobile Bottom Navigation (Hidden on desktop lg+) */}
       {!isOps && (
