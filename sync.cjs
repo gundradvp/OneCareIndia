@@ -42,6 +42,7 @@ const filesToSync = [
   'client/tailwind.config.js',
   'client/postcss.config.js',
   'client/index.html',
+  'client/public/_redirects',
   'client/src/vite-env.d.ts',
   'client/src/index.css',
   'client/src/main.tsx',
