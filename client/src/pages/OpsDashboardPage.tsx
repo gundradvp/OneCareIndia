@@ -5,6 +5,8 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../lib/AuthContext';
 import { HospitalManagementPanel } from '../components/HospitalManagementPanel';
 import { PartnerAgentManagementPanel, type PartnerApplicationRow } from '../components/PartnerAgentManagementPanel';
+import { ReportsAnalyticsPanel } from '../components/ReportsAnalyticsPanel';
+import { AuditLogPanel } from '../components/AuditLogPanel';
 
 interface OpsCaseRow {
   case_id: string;
@@ -26,7 +28,7 @@ interface CaseDetail extends OpsCaseRow {
 
 export function OpsDashboardPage() {
   const { session } = useAuth();
-  const [opsTab, setOpsTab] = useState<'cases' | 'approvals' | 'hospitals'>('cases');
+  const [opsTab, setOpsTab] = useState<'cases' | 'approvals' | 'hospitals' | 'reports' | 'audit'>('cases');
   const [applications, setApplications] = useState<PartnerApplicationRow[]>([]);
   const [cases, setCases] = useState<OpsCaseRow[]>([]);
   const [selectedCase, setSelectedCase] = useState<CaseDetail | null>(null);
@@ -45,6 +47,15 @@ export function OpsDashboardPage() {
   const [estInclusions, setEstInclusions] = useState('Surgery, 5 days room stay, standard consumables');
   const [estExclusions, setEstExclusions] = useState('Extra ICU days, non-standard implants, travel');
   const [estSaved, setEstSaved] = useState<string | null>(null);
+
+  // Case Closure Checklist (SRS Section 12.1)
+  const [closureChecks, setClosureChecks] = useState({
+    bookingsFinal: false,
+    invoicesSettled: false,
+    dischargeComplete: false,
+    feedbackOffered: false,
+  });
+  const [closureMsg, setClosureMsg] = useState<string | null>(null);
 
   useEffect(() => {
     async function loadCases() {
@@ -91,6 +102,8 @@ export function OpsDashboardPage() {
   async function openCase360(row: OpsCaseRow) {
     setInvSaved(null);
     setEstSaved(null);
+    setClosureMsg(null);
+    setClosureChecks({ bookingsFinal: false, invoicesSettled: false, dischargeComplete: false, feedbackOffered: false });
     if (supabase) {
       const { data: milestones } = await supabase
         .from('journey_milestones')
@@ -176,6 +189,26 @@ export function OpsDashboardPage() {
     setNoteText('');
   }
 
+  async function handleCloseCase() {
+    if (!selectedCase) return;
+    const allChecked = Object.values(closureChecks).every(Boolean);
+    if (!allChecked) {
+      setClosureMsg('Complete all 4 closure checks before closing this case.');
+      return;
+    }
+    if (supabase) {
+      await supabase
+        .from('patient_cases')
+        .update({ status: 'Closed', closed_at: new Date().toISOString() })
+        .eq('case_id', selectedCase.case_id);
+    }
+    setCases((prev) =>
+      prev.map((c) => (c.case_id === selectedCase.case_id ? { ...c, status: 'Closed' } : c))
+    );
+    setSelectedCase({ ...selectedCase, status: 'Closed' });
+    setClosureMsg('Case marked Closed.');
+  }
+
   async function handleIssueEstimate(e: React.FormEvent) {
     e.preventDefault();
     if (!selectedCase) return;
@@ -239,6 +272,24 @@ export function OpsDashboardPage() {
           >
             Hospitals &amp; Doctors
           </button>
+          <button
+            type="button"
+            onClick={() => setOpsTab('reports')}
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition ${
+              opsTab === 'reports' ? 'bg-brand-600 text-white border-brand-600' : 'bg-white text-slate-700 border-slate-200'
+            }`}
+          >
+            Reports &amp; SLAs
+          </button>
+          <button
+            type="button"
+            onClick={() => setOpsTab('audit')}
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition ${
+              opsTab === 'audit' ? 'bg-brand-600 text-white border-brand-600' : 'bg-white text-slate-700 border-slate-200'
+            }`}
+          >
+            Audit Trail
+          </button>
         </div>
       </div>
 
@@ -276,6 +327,10 @@ export function OpsDashboardPage() {
 
       {opsTab === 'hospitals' ? (
         <HospitalManagementPanel />
+      ) : opsTab === 'reports' ? (
+        <ReportsAnalyticsPanel cases={cases} />
+      ) : opsTab === 'audit' ? (
+        <AuditLogPanel />
       ) : opsTab === 'approvals' ? (
         <PartnerAgentManagementPanel
           applications={applications}
@@ -495,6 +550,39 @@ export function OpsDashboardPage() {
                 </div>
               ))}
             </form>
+
+            {/* Case Closure Checklist (SRS Section 12.1) */}
+            <div className="space-y-2 pt-2 border-t border-slate-200">
+              <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                Case Closure Checklist
+              </h4>
+              <div className="space-y-1.5 text-xs text-slate-700">
+                {[
+                  { key: 'bookingsFinal' as const, label: 'All confirmed bookings have a final status' },
+                  { key: 'invoicesSettled' as const, label: 'Invoices, payments & refunds settled' },
+                  { key: 'dischargeComplete' as const, label: 'Discharge & return travel tasks complete' },
+                  { key: 'feedbackOffered' as const, label: 'Patient offered feedback opportunity' },
+                ].map(({ key, label }) => (
+                  <label key={key} className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={closureChecks[key]}
+                      onChange={(e) => setClosureChecks({ ...closureChecks, [key]: e.target.checked })}
+                    />
+                    <span>{label}</span>
+                  </label>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={handleCloseCase}
+                disabled={selectedCase.status === 'Closed'}
+                className="w-full py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 disabled:opacity-50"
+              >
+                {selectedCase.status === 'Closed' ? 'Case Closed' : 'Close Case'}
+              </button>
+              {closureMsg && <p className="text-[11px] font-medium text-brand-700">{closureMsg}</p>}
+            </div>
           </div>
         </div>
       )}

@@ -13,6 +13,32 @@ export interface FeatureRelease {
 
 export const DEVELOPED_FEATURES: FeatureRelease[] = [
   {
+    version: 'v0.13',
+    date: '29 Dec 2026',
+    title: 'Operational Reports & SLAs, Audit Trail Viewer, Feedback & Case Closure Guard',
+    summary: 'City & speciality analytics with CSV export, security audit log viewer, 5-star patient feedback, and mandatory case closure checklist.',
+    items: [
+      {
+        area: 'Frontend',
+        name: 'Operational Reports & SLA Alerts',
+        details: 'City breakdown, speciality mix, conversion funnel, 1h SLA alerts, and 1-click CSV export inside /ops.',
+        routeOrFile: 'client/src/components/ReportsAnalyticsPanel.tsx',
+      },
+      {
+        area: 'Frontend',
+        name: 'Security Audit Trail Viewer',
+        details: 'Filterable viewer for onecare.audit_events tracking sensitive record reads, uploads, and case transitions.',
+        routeOrFile: 'client/src/components/AuditLogPanel.tsx',
+      },
+      {
+        area: 'Frontend',
+        name: 'Patient Feedback & Case Closure Guard',
+        details: '5-star rating form (/feedback) and mandatory 4-point Case Closure Checklist in Patient 360.',
+        routeOrFile: '/feedback',
+      },
+    ],
+  },
+  {
     version: 'v0.12',
     date: '28 Dec 2026',
     title: 'Admin Agent, Stay & Transport Partner Onboarding & Management',
