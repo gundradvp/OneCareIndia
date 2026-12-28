@@ -1,29 +1,44 @@
-import { CheckCircle2, Clock, Circle } from 'lucide-react';
+import { CheckCircle2, Clock, Circle, MessageSquare } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { useActivePatientCase } from '../hooks/useActivePatientCase';
 
-const MILESTONES = [
-  { category: 'Enquiry', title: 'Enquiry Submitted & Acknowledged', status: 'Completed', owner: 'Patient' },
-  { category: 'Medical review', title: 'Records Shared with Apollo Chennai', status: 'In Review', owner: 'Medical Coordinator' },
-  { category: 'Consultation', title: 'Video Consultation Scheduled', status: 'Scheduled', owner: 'Hospital' },
-  { category: 'Treatment plan', title: 'Indicative Treatment Estimate', status: 'Pending', owner: 'Hospital' },
-  { category: 'Visa', title: 'Medical Visa Checklist & Invitation Letter', status: 'Pending', owner: 'Travel Desk' },
-  { category: 'Travel', title: 'Flight Itinerary & Airport Pickup', status: 'Pending', owner: 'Transport Partner' },
-  { category: 'Accommodation', title: 'Serviced Apartment near Greams Road', status: 'Pending', owner: 'Accommodation Desk' },
+const FALLBACK_MILESTONES = [
+  { milestone_id: 'f1', category: 'Enquiry', title: 'Enquiry Submitted & Acknowledged', status: 'Completed' },
+  { milestone_id: 'f2', category: 'Medical review', title: 'Coordinator & Medical Review', status: 'In Review' },
+  { milestone_id: 'f3', category: 'Consultation', title: 'Doctor Consultation & Estimate', status: 'Pending' },
+  { milestone_id: 'f4', category: 'Travel', title: 'Visa & Airport Pickup Planning', status: 'Pending' },
 ];
 
 export function JourneyPage() {
+  const { activeCase, loading } = useActivePatientCase();
+  const milestones = activeCase?.milestones?.length ? activeCase.milestones : FALLBACK_MILESTONES;
+
   return (
     <div className="max-w-3xl mx-auto space-y-4">
-      <div className="bg-white rounded-2xl border border-slate-200 p-4">
-        <p className="text-xs text-slate-500">Case #OCI-2026-1042 • Chennai</p>
-        <h1 className="text-base font-semibold text-slate-900 mt-0.5">Your Medical Journey Timeline</h1>
+      <div className="bg-white rounded-2xl border border-slate-200 p-5 flex items-center justify-between gap-3">
+        <div>
+          <p className="text-xs text-slate-500">
+            {activeCase
+              ? `Case #${activeCase.case_number} • ${activeCase.city_name} • ${activeCase.treatment_category}`
+              : loading
+              ? 'Loading your case...'
+              : 'No active enquiry yet'}
+          </p>
+          <h1 className="text-base font-semibold text-slate-900 mt-0.5">Your Medical Journey Timeline</h1>
+        </div>
+        {!activeCase && !loading && (
+          <Link to="/enquiry" className="px-3 py-1.5 rounded-xl bg-brand-600 text-white text-xs font-semibold">
+            Start Enquiry
+          </Link>
+        )}
       </div>
 
-      <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-4">
-        {MILESTONES.map((m, idx) => {
+      <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+        {milestones.map((m, idx) => {
           const isDone = m.status === 'Completed';
           const isActive = m.status === 'In Review' || m.status === 'Scheduled';
           return (
-            <div key={m.title} className="flex gap-3">
+            <div key={m.milestone_id} className="flex gap-3">
               <div className="flex flex-col items-center">
                 {isDone ? (
                   <CheckCircle2 className="w-5 h-5 text-brand-600 shrink-0" />
@@ -32,7 +47,7 @@ export function JourneyPage() {
                 ) : (
                   <Circle className="w-5 h-5 text-slate-300 shrink-0" />
                 )}
-                {idx < MILESTONES.length - 1 && <div className="w-px flex-1 bg-slate-200 my-1" />}
+                {idx < milestones.length - 1 && <div className="w-px flex-1 bg-slate-200 my-1" />}
               </div>
               <div className="pb-3 flex-1">
                 <div className="flex items-center justify-between gap-2">
@@ -52,12 +67,25 @@ export function JourneyPage() {
                   </span>
                 </div>
                 <p className="text-sm font-medium text-slate-900 mt-0.5">{m.title}</p>
-                <p className="text-xs text-slate-500 mt-0.5">Owner: {m.owner}</p>
               </div>
             </div>
           );
         })}
       </div>
+
+      {activeCase && activeCase.notes.length > 0 && (
+        <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+          <h2 className="text-sm font-semibold text-slate-900 flex items-center gap-1.5">
+            <MessageSquare className="w-4 h-4 text-brand-600" />
+            Coordinator Updates
+          </h2>
+          {activeCase.notes.map((n) => (
+            <div key={n.note_id} className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700">
+              {n.content}
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

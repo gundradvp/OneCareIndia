@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { CreditCard, CheckCircle2, Receipt } from 'lucide-react';
 import { apiFetch } from '../lib/api';
+import { supabase } from '../lib/supabase';
+import { useAuth } from '../lib/AuthContext';
 
 interface InvoiceItem {
   invoice_id: string;
@@ -14,22 +16,40 @@ interface InvoiceItem {
 }
 
 export function PaymentsPage() {
+  const { session } = useAuth();
   const [invoices, setInvoices] = useState<InvoiceItem[]>([]);
   const [payingId, setPayingId] = useState<string | null>(null);
 
   useEffect(() => {
-    apiFetch<InvoiceItem[]>('/finance/invoices')
-      .then(setInvoices)
-      .catch(() => setInvoices([]));
-  }, []);
+    async function loadInvoices() {
+      if (supabase && session) {
+        const { data, error } = await supabase
+          .from('invoices')
+          .select('invoice_id, invoice_number, description, amount_due, currency, due_date, status')
+          .order('created_at', { ascending: false });
+        if (!error && data) {
+          setInvoices(data as InvoiceItem[]);
+          return;
+        }
+      }
+      apiFetch<InvoiceItem[]>('/finance/invoices')
+        .then(setInvoices)
+        .catch(() => setInvoices([]));
+    }
+    loadInvoices();
+  }, [session]);
 
   async function handlePay(invoiceId: string) {
     setPayingId(invoiceId);
     try {
-      await apiFetch(`/finance/invoices/${invoiceId}/pay`, {
-        method: 'POST',
-        headers: { 'Idempotency-Key': `pay-${invoiceId}-${Date.now()}` },
-      });
+      if (supabase && session) {
+        await supabase.from('invoices').update({ status: 'Paid' }).eq('invoice_id', invoiceId);
+      } else {
+        await apiFetch(`/finance/invoices/${invoiceId}/pay`, {
+          method: 'POST',
+          headers: { 'Idempotency-Key': `pay-${invoiceId}-${Date.now()}` },
+        });
+      }
       setInvoices((prev) =>
         prev.map((inv) => (inv.invoice_id === invoiceId ? { ...inv, status: 'Paid' } : inv))
       );
@@ -40,7 +60,7 @@ export function PaymentsPage() {
 
   return (
     <div className="max-w-3xl mx-auto space-y-4">
-      <div className="bg-white rounded-2xl border border-slate-200 p-4">
+      <div className="bg-white rounded-2xl border border-slate-200 p-5">
         <h1 className="text-base font-semibold text-slate-900">Quotations &amp; Invoices</h1>
         <p className="text-xs text-slate-500 mt-0.5">
           Hospital charges and platform coordination fees are itemized separately.
@@ -51,7 +71,7 @@ export function PaymentsPage() {
         {invoices.map((inv) => {
           const isPaid = inv.status === 'Paid';
           return (
-            <div key={inv.invoice_id} className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+            <div key={inv.invoice_id} className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <p className="text-xs font-semibold text-brand-700">{inv.invoice_number}</p>
@@ -71,7 +91,7 @@ export function PaymentsPage() {
 
               <div className="flex items-center justify-between pt-2 border-t border-slate-100">
                 <p className="text-base font-bold text-slate-900">
-                  {inv.currency} {inv.amount_due.toLocaleString('en-IN')}
+                  {inv.currency} {Number(inv.amount_due).toLocaleString('en-IN')}
                 </p>
                 {isPaid ? (
                   <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700">

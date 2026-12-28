@@ -13,6 +13,38 @@ export interface FeatureRelease {
 
 export const DEVELOPED_FEATURES: FeatureRelease[] = [
   {
+    version: 'v0.6',
+    date: '28 Dec 2026',
+    title: 'Live Patient Sync, Family/Consent Center, Partner Portal & Multilingual UI',
+    summary: 'Real-time Supabase case sync on Home & Journey, Attendant & Consent controls, scoped Partner Portal, and 5-language switcher.',
+    items: [
+      {
+        area: 'Frontend',
+        name: 'Live Patient Case & Milestone Sync',
+        details: 'Home and My Journey dynamically load the signed-in patient case, milestones, and patient-visible coordinator notes from Supabase.',
+        routeOrFile: 'client/src/hooks/useActivePatientCase.ts',
+      },
+      {
+        area: 'Frontend',
+        name: 'Family Attendant & Consent Center',
+        details: 'Patients can authorize/revoke family attendants with granular permissions and grant or withdraw consent records.',
+        routeOrFile: '/privacy',
+      },
+      {
+        area: 'Frontend',
+        name: 'Data-Minimized Partner Portal',
+        details: 'Scoped fulfillment tabs for Hospital Desk, Stay Partner, and Transport Dispatch without exposing unrelated clinical records.',
+        routeOrFile: '/partner',
+      },
+      {
+        area: 'Frontend',
+        name: 'Multilingual UI Switcher (EN / AR / HI / TA / TE)',
+        details: 'Header language selector translating navigation and core labels for international and domestic patients.',
+        routeOrFile: 'client/src/lib/i18n.tsx',
+      },
+    ],
+  },
+  {
     version: 'v0.5',
     date: '28 Dec 2026',
     title: 'Coordinator Controls, Live Vault, Support & Feature Docs',

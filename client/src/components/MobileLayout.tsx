@@ -15,6 +15,7 @@ import {
   FileCode2,
 } from 'lucide-react';
 import { useAuth } from '../lib/AuthContext';
+import { LANGUAGES, useI18n, type LangCode } from '../lib/i18n';
 
 interface MobileLayoutProps {
   children: React.ReactNode;
@@ -37,20 +38,21 @@ const AUTH_MOBILE_NAV = [
 ];
 
 const DESKTOP_NAV_ITEMS = [
-  { to: '/', label: 'Home', authOnly: false },
-  { to: '/hospitals', label: 'Hospitals', authOnly: false },
-  { to: '/doctors', label: 'Doctors', authOnly: false },
-  { to: '/journey', label: 'My Journey', authOnly: true },
-  { to: '/services', label: 'Travel & Stay', authOnly: false },
-  { to: '/documents', label: 'Documents', authOnly: true },
-  { to: '/payments', label: 'Invoices', authOnly: true },
-  { to: '/enquiry', label: 'Tele-Consultation', authOnly: false },
+  { to: '/', key: 'home', authOnly: false },
+  { to: '/hospitals', key: 'hospitals', authOnly: false },
+  { to: '/doctors', key: 'doctors', authOnly: false },
+  { to: '/journey', key: 'journey', authOnly: true },
+  { to: '/services', key: 'services', authOnly: false },
+  { to: '/documents', key: 'documents', authOnly: true },
+  { to: '/payments', key: 'invoices', authOnly: true },
+  { to: '/enquiry', key: 'enquiry', authOnly: false },
 ];
 
 export function MobileLayout({ children }: MobileLayoutProps) {
   const location = useLocation();
   const isOps = location.pathname.startsWith('/ops');
   const { session, profile, isStaff, isConfigured, signOut } = useAuth();
+  const { lang, setLang, t } = useI18n();
   const isAuthenticated = !isConfigured || Boolean(session);
   const visibleDesktopNav = DESKTOP_NAV_ITEMS.filter((item) => !item.authOnly || isAuthenticated);
   const visibleMobileNav = isAuthenticated ? AUTH_MOBILE_NAV : PUBLIC_MOBILE_NAV;
@@ -78,7 +80,7 @@ export function MobileLayout({ children }: MobileLayoutProps) {
 
           {/* Desktop Horizontal Navigation */}
           <nav aria-label="Desktop Navigation" className="hidden lg:flex items-center gap-5">
-            {visibleDesktopNav.map(({ to, label }) => (
+            {visibleDesktopNav.map(({ to, key }) => (
               <NavLink
                 key={to}
                 to={to}
@@ -91,12 +93,25 @@ export function MobileLayout({ children }: MobileLayoutProps) {
                   }`
                 }
               >
-                {label}
+                {t(key)}
               </NavLink>
             ))}
           </nav>
 
           <div className="flex items-center gap-2 shrink-0">
+            <select
+              aria-label="Language"
+              value={lang}
+              onChange={(e) => setLang(e.target.value as LangCode)}
+              className="hidden sm:block rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700"
+            >
+              {LANGUAGES.map((l) => (
+                <option key={l.code} value={l.code}>
+                  {l.label}
+                </option>
+              ))}
+            </select>
+
             <Link
               to="/docs"
               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-medium bg-sky-50 text-sky-700 hover:bg-sky-100 transition print:hidden"
@@ -107,13 +122,21 @@ export function MobileLayout({ children }: MobileLayoutProps) {
             </Link>
 
             {isStaff && (
-              <Link
-                to={isOps ? '/' : '/ops'}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition"
-              >
-                <LayoutGrid className="w-3.5 h-3.5" />
-                {isOps ? 'Patient App' : 'Ops Portal'}
-              </Link>
+              <>
+                <Link
+                  to="/partner"
+                  className="hidden md:inline-flex items-center px-2.5 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition"
+                >
+                  Partner
+                </Link>
+                <Link
+                  to={isOps ? '/' : '/ops'}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition"
+                >
+                  <LayoutGrid className="w-3.5 h-3.5" />
+                  {isOps ? 'Patient App' : 'Ops Portal'}
+                </Link>
+              </>
             )}
 
             {session ? (

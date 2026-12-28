@@ -11,14 +11,18 @@ import {
   Sparkles,
   LogIn,
   Stethoscope,
+  UserPlus,
 } from 'lucide-react';
 import { useAuth } from '../lib/AuthContext';
+import { useActivePatientCase } from '../hooks/useActivePatientCase';
 
 const LAUNCH_CITIES = ['Chennai', 'Hyderabad', 'Bengaluru', 'Delhi', 'Mumbai'];
 
 export function PatientHomePage() {
   const { session, isConfigured } = useAuth();
+  const { activeCase } = useActivePatientCase();
   const isLoggedIn = Boolean(session) || !isConfigured;
+  const nextStep = activeCase?.milestones.find((m) => m.status !== 'Completed') ?? activeCase?.milestones[0];
 
   return (
     <div className="space-y-5">
@@ -29,11 +33,11 @@ export function PatientHomePage() {
             {isLoggedIn ? (
               <div className="flex items-center gap-2">
                 <span className="text-xs font-semibold bg-white/20 backdrop-blur-xs px-3 py-1 rounded-full">
-                  Case #OCI-2026-1042
+                  {activeCase ? `Case #${activeCase.case_number}` : 'Patient Account Active'}
                 </span>
                 <span className="inline-flex items-center gap-1 text-xs text-brand-100">
                   <Sparkles className="w-3.5 h-3.5" />
-                  Active Journey
+                  {activeCase ? activeCase.status : 'Ready to Start'}
                 </span>
               </div>
             ) : (
@@ -77,7 +81,7 @@ export function PatientHomePage() {
               <div className="flex items-center justify-between">
                 <h2 className="text-sm sm:text-base font-semibold text-slate-900">Next Scheduled Step</h2>
                 <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700">
-                  Scheduled
+                  {nextStep?.status ?? 'No Active Step'}
                 </span>
               </div>
               <div className="flex items-start gap-3.5">
@@ -86,10 +90,11 @@ export function PatientHomePage() {
                 </div>
                 <div className="flex-1">
                   <p className="text-sm sm:text-base font-semibold text-slate-900">
-                    Video Consultation — Cardiac Sciences
+                    {nextStep ? nextStep.title : 'Submit your first medical enquiry'}
                   </p>
-                  <p className="text-xs sm:text-sm text-slate-500">Apollo Hospitals Greams Road, Chennai</p>
-                  <p className="text-xs text-slate-700 mt-1.5 font-semibold">Tomorrow, 11:00 AM IST</p>
+                  <p className="text-xs sm:text-sm text-slate-500">
+                    {activeCase ? `${activeCase.treatment_category} • ${activeCase.city_name}` : 'Our coordinator will guide your next steps'}
+                  </p>
                 </div>
                 <Link
                   to="/journey"
@@ -163,6 +168,14 @@ export function PatientHomePage() {
                   <Receipt className="w-6 h-6 text-brand-600 mb-2" />
                   <p className="text-xs sm:text-sm font-semibold text-slate-900">Invoices</p>
                   <p className="text-[11px] text-slate-500 mt-0.5">Quotes &amp; pay</p>
+                </Link>
+                <Link
+                  to="/privacy"
+                  className="bg-white rounded-2xl border border-slate-200 p-4 hover:border-brand-500 hover:shadow-sm active:scale-[0.99] transition"
+                >
+                  <UserPlus className="w-6 h-6 text-brand-600 mb-2" />
+                  <p className="text-xs sm:text-sm font-semibold text-slate-900">Family &amp; Privacy</p>
+                  <p className="text-[11px] text-slate-500 mt-0.5">Attendants &amp; consent</p>
                 </Link>
               </>
             )}

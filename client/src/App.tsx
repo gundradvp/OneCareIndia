@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './lib/AuthContext';
+import { I18nProvider } from './lib/i18n';
 import { MobileLayout } from './components/MobileLayout';
 import { PatientHomePage } from './pages/PatientHomePage';
 import { EnquiryPage } from './pages/EnquiryPage';
@@ -14,6 +15,8 @@ import { HospitalDetailPage } from './pages/HospitalDetailPage';
 import { DoctorsDirectoryPage } from './pages/DoctorsDirectoryPage';
 import { SupportPage } from './pages/SupportPage';
 import { FeatureDocsPage } from './pages/FeatureDocsPage';
+import { PrivacyAttendantsPage } from './pages/PrivacyAttendantsPage';
+import { PartnerPortalPage } from './pages/PartnerPortalPage';
 
 function PatientRouteGuard({ children }: { children: React.ReactNode }) {
   const { session, loading, isConfigured } = useAuth();
@@ -31,10 +34,11 @@ function OpsRouteGuard({ children }: { children: React.ReactNode }) {
 
 export function App() {
   return (
-    <AuthProvider>
-      <BrowserRouter>
-        <MobileLayout>
-          <Routes>
+    <I18nProvider>
+      <AuthProvider>
+        <BrowserRouter>
+          <MobileLayout>
+            <Routes>
             <Route path="/" element={<PatientHomePage />} />
             <Route path="/hospitals" element={<HospitalsDirectoryPage />} />
             <Route path="/hospitals/:slug" element={<HospitalDetailPage />} />
@@ -45,6 +49,22 @@ export function App() {
                 <PatientRouteGuard>
                   <SupportPage />
                 </PatientRouteGuard>
+              }
+            />
+            <Route
+              path="/privacy"
+              element={
+                <PatientRouteGuard>
+                  <PrivacyAttendantsPage />
+                </PatientRouteGuard>
+              }
+            />
+            <Route
+              path="/partner"
+              element={
+                <OpsRouteGuard>
+                  <PartnerPortalPage />
+                </OpsRouteGuard>
               }
             />
             <Route path="/docs" element={<FeatureDocsPage />} />
@@ -87,6 +107,7 @@ export function App() {
         </MobileLayout>
       </BrowserRouter>
     </AuthProvider>
+    </I18nProvider>
   );
 }
 
