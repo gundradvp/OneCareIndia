@@ -1,9 +1,12 @@
 import { useState } from 'react';
-import { Building2, Hotel, Car, CheckCircle2, Lock } from 'lucide-react';
+import { Building2, Hotel, Car, HeartHandshake, Pill, CheckCircle2, Lock } from 'lucide-react';
+import { useAuth } from '../lib/AuthContext';
+
+type PartnerTab = 'hospital' | 'accommodation' | 'transport' | 'nursing' | 'pharmacy';
 
 interface PartnerTask {
   id: string;
-  type: 'hospital' | 'accommodation' | 'transport';
+  type: PartnerTab;
   title: string;
   city: string;
   schedule: string;
@@ -39,10 +42,40 @@ const INITIAL_TASKS: PartnerTask[] = [
     minimalDetails: 'Pickup: Chennai Airport -> Drop: Apollo Greams Road • 2 Passengers + Wheelchair',
     status: 'Confirmed',
   },
+  {
+    id: 'pt-4',
+    type: 'nursing',
+    title: 'Post-Operative Nursing Visit & Vitals Check',
+    city: 'Chennai',
+    schedule: '12 Jan 2027, 09:00 AM IST',
+    minimalDetails: 'Green Park Serviced Suites • Clinician wound-care instructions attached',
+    status: 'Pending',
+  },
+  {
+    id: 'pt-5',
+    type: 'pharmacy',
+    title: 'Post-Discharge Prescription Fulfilment',
+    city: 'Chennai',
+    schedule: 'Same-day delivery before 06:00 PM',
+    minimalDetails: 'Verified prescription #RX-8821 • Delivery to hotel reception',
+    status: 'Pending',
+  },
 ];
 
 export function PartnerPortalPage() {
-  const [tab, setTab] = useState<'hospital' | 'accommodation' | 'transport'>('hospital');
+  const { profile } = useAuth();
+  const roles = profile?.roles ?? [];
+  const defaultTab: PartnerTab = roles.includes('transport_partner')
+    ? 'transport'
+    : roles.includes('accommodation_partner')
+    ? 'accommodation'
+    : roles.includes('homecare_provider')
+    ? 'nursing'
+    : roles.includes('pharmacy_partner')
+    ? 'pharmacy'
+    : 'hospital';
+
+  const [tab, setTab] = useState<PartnerTab>(defaultTab);
   const [tasks, setTasks] = useState<PartnerTask[]>(INITIAL_TASKS);
 
   function updateStatus(id: string, status: PartnerTask['status']) {
@@ -51,11 +84,19 @@ export function PartnerPortalPage() {
 
   const visible = tasks.filter((t) => t.type === tab);
 
+  const TAB_ITEMS: Array<{ id: PartnerTab; label: string; icon: React.ComponentType<{ className?: string }> }> = [
+    { id: 'hospital', label: 'Hospital / Doctor', icon: Building2 },
+    { id: 'accommodation', label: 'Stay Partner', icon: Hotel },
+    { id: 'transport', label: 'Transport', icon: Car },
+    { id: 'nursing', label: 'Home Nursing', icon: HeartHandshake },
+    { id: 'pharmacy', label: 'Pharmacy', icon: Pill },
+  ];
+
   return (
     <div className="max-w-4xl mx-auto space-y-5">
       <div className="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-bold text-slate-900">Partner Fulfilment Portal</h1>
+          <h1 className="text-lg font-bold text-slate-900">Partner &amp; Hospital Fulfilment Portal</h1>
           <p className="text-xs text-slate-500">
             Data-minimized workspace: partners see only the details required to fulfil their assigned service.
           </p>
@@ -67,37 +108,20 @@ export function PartnerPortalPage() {
       </div>
 
       {/* Partner Role Tabs */}
-      <div className="grid grid-cols-3 gap-2">
-        <button
-          type="button"
-          onClick={() => setTab('hospital')}
-          className={`py-2.5 px-3 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 border transition ${
-            tab === 'hospital' ? 'bg-sky-500 text-white border-sky-500' : 'bg-white text-slate-700 border-slate-200'
-          }`}
-        >
-          <Building2 className="w-4 h-4" />
-          Hospital Desk
-        </button>
-        <button
-          type="button"
-          onClick={() => setTab('accommodation')}
-          className={`py-2.5 px-3 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 border transition ${
-            tab === 'accommodation' ? 'bg-sky-500 text-white border-sky-500' : 'bg-white text-slate-700 border-slate-200'
-          }`}
-        >
-          <Hotel className="w-4 h-4" />
-          Stay Partner
-        </button>
-        <button
-          type="button"
-          onClick={() => setTab('transport')}
-          className={`py-2.5 px-3 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 border transition ${
-            tab === 'transport' ? 'bg-sky-500 text-white border-sky-500' : 'bg-white text-slate-700 border-slate-200'
-          }`}
-        >
-          <Car className="w-4 h-4" />
-          Transport Dispatch
-        </button>
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+        {TAB_ITEMS.map(({ id, label, icon: Icon }) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => setTab(id)}
+            className={`py-2.5 px-3 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 border transition ${
+              tab === id ? 'bg-sky-500 text-white border-sky-500' : 'bg-white text-slate-700 border-slate-200'
+            }`}
+          >
+            <Icon className="w-4 h-4" />
+            <span>{label}</span>
+          </button>
+        ))}
       </div>
 
       {/* Task Cards */}

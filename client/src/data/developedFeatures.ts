@@ -13,6 +13,38 @@ export interface FeatureRelease {
 
 export const DEVELOPED_FEATURES: FeatureRelease[] = [
   {
+    version: 'v0.9',
+    date: '28 Dec 2026',
+    title: 'Multi-Role Logins (Hospital, Partner, Agent, Admin) & Approval Workflow',
+    summary: '5-portal authentication, partner/agent onboarding applications, Admin approval desk, and scoped Agent & Partner portals.',
+    items: [
+      {
+        area: 'Database',
+        name: 'Multi-Role Applications & Approval RPCs',
+        details: 'Added referral_agent role, onecare.partner_applications table, submit_partner_application RPC, and approve_partner_application RPC.',
+        routeOrFile: 'supabase/migrations/005_multi_role_portals.sql',
+      },
+      {
+        area: 'Frontend',
+        name: '5-Portal Sign In & Registration',
+        details: 'Dedicated tabs on /login for Patient, Hospital/Doctor, Service Partner, Referral Agent, and Admin/Ops.',
+        routeOrFile: '/login',
+      },
+      {
+        area: 'Frontend',
+        name: 'Referral Agent Portal',
+        details: 'Agents can submit client referrals and track conversion status without accessing private clinical documents.',
+        routeOrFile: '/agent',
+      },
+      {
+        area: 'Frontend',
+        name: 'Admin Partner/Agent Approvals',
+        details: 'Approve or reject incoming Hospital, Partner, and Agent applications directly inside the Operations Control Centre.',
+        routeOrFile: '/ops',
+      },
+    ],
+  },
+  {
     version: 'v0.8',
     date: '28 Dec 2026',
     title: 'Original Medical Travel Blogs & Copyright-Free SVG Art',

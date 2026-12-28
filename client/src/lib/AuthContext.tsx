@@ -9,19 +9,41 @@ export interface OneCareProfile {
   roles: string[];
 }
 
+export type PartnerOrAgentRole =
+  | 'hospital_admin'
+  | 'doctor'
+  | 'accommodation_partner'
+  | 'transport_partner'
+  | 'homecare_provider'
+  | 'pharmacy_partner'
+  | 'interpreter'
+  | 'referral_agent';
+
 interface AuthState {
   session: Session | null;
   profile: OneCareProfile | null;
   loading: boolean;
   isConfigured: boolean;
   isStaff: boolean;
-  signInWithPassword: (email: string, password: string) => Promise<void>;
+  isPartner: boolean;
+  isHospital: boolean;
+  isAgent: boolean;
+  signInWithPassword: (email: string, password: string) => Promise<{ roles: string[] }>;
   signUpOneCare: (params: {
     email: string;
     password: string;
     fullName: string;
     role: 'patient' | 'super_admin' | 'patient_coordinator';
     adminCode?: string;
+  }) => Promise<{ needsEmailConfirm: boolean }>;
+  applyPartnerOrAgent: (params: {
+    email: string;
+    password: string;
+    fullName: string;
+    organizationName: string;
+    cityName: string;
+    requestedRole: PartnerOrAgentRole;
+    licenseNumber?: string;
   }) => Promise<{ needsEmailConfirm: boolean }>;
   signInWithOtp: (email: string) => Promise<void>;
   signOut: () => Promise<void>;
@@ -37,6 +59,16 @@ const STAFF_ROLES = new Set([
   'support_user',
   'city_ops_manager',
   'super_admin',
+]);
+
+const PARTNER_ROLES = new Set([
+  'hospital_admin',
+  'doctor',
+  'accommodation_partner',
+  'transport_partner',
+  'homecare_provider',
+  'pharmacy_partner',
+  'interpreter',
 ]);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -76,33 +108,54 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => listener.subscription.unsubscribe();
   }, [loadProfile]);
 
-  async function signInWithPassword(email: string, password: string) {
+  async function signInWithPassword(email: string, password: string): Promise<{ roles: string[] }> {
     if (!supabase) throw new Error('Supabase is not configured');
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) throw error;
 
-    // Verify user belongs to OneCare India schema
     const { data: prof, error: profErr } = await supabase.rpc('get_my_onecare_profile');
-    if (profErr || !prof?.user_id || !Array.isArray(prof.roles) || prof.roles.length === 0) {
-      // Check if user registered with pending metadata
-      const meta = data.user?.user_metadata as { full_name?: string; requested_role?: string; admin_code?: string } | undefined;
-      if (meta?.requested_role) {
-        const { error: provErr } = await supabase.rpc('provision_onecare_user', {
-          p_full_name: meta.full_name ?? '',
-          p_requested_role: meta.requested_role,
-          p_admin_code: meta.admin_code ?? '',
-        });
-        if (provErr) {
-          await supabase.auth.signOut();
-          throw provErr;
-        }
-        await loadProfile(data.session);
-        return;
-      }
-      await supabase.auth.signOut();
-      throw new Error('This account is not registered on OneCare India (Sandhya). Please sign up first.');
+    if (!profErr && prof?.user_id && Array.isArray(prof.roles) && prof.roles.length > 0) {
+      setProfile(prof as OneCareProfile);
+      return { roles: prof.roles as string[] };
     }
-    setProfile(prof as OneCareProfile);
+
+    // Check if user has a pending partner/agent application
+    const { data: pendingApp } = await supabase
+      .from('partner_applications')
+      .select('status, requested_role')
+      .eq('user_id', data.user.id)
+      .maybeSingle();
+
+    if (pendingApp) {
+      await supabase.auth.signOut();
+      if (pendingApp.status === 'pending') {
+        throw new Error(`Your ${pendingApp.requested_role.replace('_', ' ')} application is pending Admin approval.`);
+      }
+      if (pendingApp.status === 'rejected') {
+        throw new Error('Your partner/agent application was not approved. Contact support.');
+      }
+    }
+
+    const meta = data.user?.user_metadata as
+      | { full_name?: string; requested_role?: string; admin_code?: string }
+      | undefined;
+
+    if (meta?.requested_role && ['patient', 'super_admin', 'patient_coordinator'].includes(meta.requested_role)) {
+      const { error: provErr } = await supabase.rpc('provision_onecare_user', {
+        p_full_name: meta.full_name ?? '',
+        p_requested_role: meta.requested_role,
+        p_admin_code: meta.admin_code ?? '',
+      });
+      if (provErr) {
+        await supabase.auth.signOut();
+        throw provErr;
+      }
+      await loadProfile(data.session);
+      return { roles: [meta.requested_role] };
+    }
+
+    await supabase.auth.signOut();
+    throw new Error('This account is not registered on OneCare India (Sandhya). Please sign up first.');
   }
 
   async function signUpOneCare(params: {
@@ -147,6 +200,46 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return { needsEmailConfirm: false };
   }
 
+  async function applyPartnerOrAgent(params: {
+    email: string;
+    password: string;
+    fullName: string;
+    organizationName: string;
+    cityName: string;
+    requestedRole: PartnerOrAgentRole;
+    licenseNumber?: string;
+  }): Promise<{ needsEmailConfirm: boolean }> {
+    if (!supabase) throw new Error('Supabase is not configured');
+
+    const { data, error } = await supabase.auth.signUp({
+      email: params.email,
+      password: params.password,
+      options: {
+        data: {
+          app: 'onecare_india',
+          full_name: params.fullName,
+          requested_role: params.requestedRole,
+        },
+      },
+    });
+    if (error) throw error;
+    if (!data.session) {
+      return { needsEmailConfirm: true };
+    }
+
+    const { error: appErr } = await supabase.rpc('submit_partner_application', {
+      p_full_name: params.fullName,
+      p_organization_name: params.organizationName,
+      p_city_name: params.cityName,
+      p_requested_role: params.requestedRole,
+      p_license_number: params.licenseNumber ?? '',
+    });
+    if (appErr) throw appErr;
+
+    await supabase.auth.signOut();
+    return { needsEmailConfirm: false };
+  }
+
   async function signInWithOtp(email: string) {
     if (!supabase) throw new Error('Supabase is not configured');
     const { error } = await supabase.auth.signInWithOtp({ email });
@@ -159,9 +252,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setProfile(null);
   }
 
-  const isStaff = !isSupabaseClientConfigured
-    ? true
-    : Boolean(profile?.roles?.some((r) => STAFF_ROLES.has(r)));
+  const roles = profile?.roles ?? [];
+  const isStaff = !isSupabaseClientConfigured ? true : roles.some((r) => STAFF_ROLES.has(r));
+  const isPartner = !isSupabaseClientConfigured ? true : roles.some((r) => PARTNER_ROLES.has(r));
+  const isHospital = !isSupabaseClientConfigured ? true : roles.some((r) => r === 'hospital_admin' || r === 'doctor');
+  const isAgent = !isSupabaseClientConfigured ? true : roles.includes('referral_agent');
 
   return (
     <AuthContext.Provider
@@ -171,8 +266,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         loading,
         isConfigured: isSupabaseClientConfigured,
         isStaff,
+        isPartner,
+        isHospital,
+        isAgent,
         signInWithPassword,
         signUpOneCare,
+        applyPartnerOrAgent,
         signInWithOtp,
         signOut,
         refreshProfile: () => loadProfile(session),

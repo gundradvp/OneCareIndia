@@ -22,8 +22,20 @@ interface CaseDetail extends OpsCaseRow {
   milestones?: Array<{ milestone_id: string; category: string; title: string; status: string }>;
 }
 
+interface PartnerApplicationRow {
+  application_id: string;
+  organization_name: string;
+  city_name: string;
+  requested_role: string;
+  license_number: string | null;
+  status: 'pending' | 'approved' | 'rejected';
+  created_at: string;
+}
+
 export function OpsDashboardPage() {
   const { session } = useAuth();
+  const [opsTab, setOpsTab] = useState<'cases' | 'approvals'>('cases');
+  const [applications, setApplications] = useState<PartnerApplicationRow[]>([]);
   const [cases, setCases] = useState<OpsCaseRow[]>([]);
   const [selectedCase, setSelectedCase] = useState<CaseDetail | null>(null);
   const [noteText, setNoteText] = useState('');
@@ -60,7 +72,29 @@ export function OpsDashboardPage() {
         .catch(() => setCases([]));
     }
     loadCases();
+    if (supabase) {
+      supabase
+        .from('partner_applications')
+        .select('application_id, organization_name, city_name, requested_role, license_number, status, created_at')
+        .order('created_at', { ascending: false })
+        .then(({ data }) => {
+          if (data) setApplications(data as PartnerApplicationRow[]);
+        });
+    }
   }, []);
+
+  async function handleReviewApplication(appId: string, decision: 'approved' | 'rejected') {
+    if (supabase) {
+      const { error } = await supabase.rpc('approve_partner_application', {
+        p_application_id: appId,
+        p_decision: decision,
+      });
+      if (error) return;
+    }
+    setApplications((prev) =>
+      prev.map((a) => (a.application_id === appId ? { ...a, status: decision } : a))
+    );
+  }
 
   async function openCase360(row: OpsCaseRow) {
     setInvSaved(null);
@@ -178,11 +212,33 @@ export function OpsDashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-bold text-slate-900">Operations Control Centre</h1>
-        <p className="text-xs text-slate-500">
-          Centralized oversight across Chennai, Hyderabad, Bengaluru, Delhi &amp; Mumbai
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-bold text-slate-900">Operations Control Centre</h1>
+          <p className="text-xs text-slate-500">
+            Centralized oversight across Chennai, Hyderabad, Bengaluru, Delhi &amp; Mumbai
+          </p>
+        </div>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => setOpsTab('cases')}
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition ${
+              opsTab === 'cases' ? 'bg-brand-600 text-white border-brand-600' : 'bg-white text-slate-700 border-slate-200'
+            }`}
+          >
+            Cases ({cases.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setOpsTab('approvals')}
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition ${
+              opsTab === 'approvals' ? 'bg-brand-600 text-white border-brand-600' : 'bg-white text-slate-700 border-slate-200'
+            }`}
+          >
+            Partner &amp; Agent Approvals ({applications.filter((a) => a.status === 'pending').length})
+          </button>
+        </div>
       </div>
 
       {/* Dashboard KPIs (SRS Section 7.2) */}
@@ -217,7 +273,79 @@ export function OpsDashboardPage() {
         </div>
       </div>
 
-      {/* Case Queue Table */}
+      {opsTab === 'approvals' ? (
+        <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+          <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+            <h2 className="text-sm font-semibold text-slate-900">Hospital, Partner &amp; Agent Applications</h2>
+            <span className="text-xs text-slate-500">{applications.length} total</span>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
+                <tr>
+                  <th className="px-4 py-2.5 font-semibold">Organization</th>
+                  <th className="px-4 py-2.5 font-semibold">Role</th>
+                  <th className="px-4 py-2.5 font-semibold">City</th>
+                  <th className="px-4 py-2.5 font-semibold">License</th>
+                  <th className="px-4 py-2.5 font-semibold">Status</th>
+                  <th className="px-4 py-2.5 font-semibold">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {applications.map((app) => (
+                  <tr key={app.application_id}>
+                    <td className="px-4 py-3 font-medium text-slate-900">{app.organization_name}</td>
+                    <td className="px-4 py-3 text-slate-600">{app.requested_role}</td>
+                    <td className="px-4 py-3 text-slate-600">{app.city_name}</td>
+                    <td className="px-4 py-3 text-slate-500">{app.license_number ?? '—'}</td>
+                    <td className="px-4 py-3">
+                      <span
+                        className={`px-2 py-0.5 rounded-full font-medium ${
+                          app.status === 'approved'
+                            ? 'bg-emerald-50 text-emerald-700'
+                            : app.status === 'rejected'
+                            ? 'bg-red-50 text-red-700'
+                            : 'bg-amber-50 text-amber-800'
+                        }`}
+                      >
+                        {app.status}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3">
+                      {app.status === 'pending' && (
+                        <div className="flex gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handleReviewApplication(app.application_id, 'approved')}
+                            className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-semibold hover:bg-emerald-700"
+                          >
+                            Approve
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleReviewApplication(app.application_id, 'rejected')}
+                            className="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 font-semibold hover:bg-red-100"
+                          >
+                            Reject
+                          </button>
+                        </div>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+                {applications.length === 0 && (
+                  <tr>
+                    <td colSpan={6} className="px-4 py-8 text-center text-slate-400">
+                      No pending partner, hospital, or agent applications.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ) : (
+      /* Case Queue Table */
       <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
         <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
           <h2 className="text-sm font-semibold text-slate-900">Enquiry &amp; Case Inbox (Click row for Patient 360)</h2>
@@ -266,6 +394,7 @@ export function OpsDashboardPage() {
           </table>
         </div>
       </div>
+      )}
 
       {/* Patient 360 Drawer */}
       {selectedCase && (

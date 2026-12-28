@@ -52,7 +52,7 @@ const DESKTOP_NAV_ITEMS = [
 export function MobileLayout({ children }: MobileLayoutProps) {
   const location = useLocation();
   const isOps = location.pathname.startsWith('/ops');
-  const { session, profile, isStaff, isConfigured, signOut } = useAuth();
+  const { session, profile, isStaff, isPartner, isAgent, isConfigured, signOut } = useAuth();
   const { lang, setLang, t } = useI18n();
   const isAuthenticated = !isConfigured || Boolean(session);
   const visibleDesktopNav = DESKTOP_NAV_ITEMS.filter((item) => !item.authOnly || isAuthenticated);
@@ -122,22 +122,30 @@ export function MobileLayout({ children }: MobileLayoutProps) {
               <span className="hidden sm:inline">Build Docs</span>
             </Link>
 
+            {(isPartner || isStaff) && (
+              <Link
+                to="/partner"
+                className="hidden md:inline-flex items-center px-2.5 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition"
+              >
+                Partner
+              </Link>
+            )}
+            {(isAgent || isStaff) && (
+              <Link
+                to="/agent"
+                className="hidden md:inline-flex items-center px-2.5 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition"
+              >
+                Agent
+              </Link>
+            )}
             {isStaff && (
-              <>
-                <Link
-                  to="/partner"
-                  className="hidden md:inline-flex items-center px-2.5 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition"
-                >
-                  Partner
-                </Link>
-                <Link
-                  to={isOps ? '/' : '/ops'}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition"
-                >
-                  <LayoutGrid className="w-3.5 h-3.5" />
-                  {isOps ? 'Patient App' : 'Ops Portal'}
-                </Link>
-              </>
+              <Link
+                to={isOps ? '/' : '/ops'}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition"
+              >
+                <LayoutGrid className="w-3.5 h-3.5" />
+                {isOps ? 'Patient App' : 'Ops Portal'}
+              </Link>
             )}
 
             {session ? (

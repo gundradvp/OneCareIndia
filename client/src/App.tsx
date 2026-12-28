@@ -19,6 +19,7 @@ import { PrivacyAttendantsPage } from './pages/PrivacyAttendantsPage';
 import { PartnerPortalPage } from './pages/PartnerPortalPage';
 import { BlogsPage } from './pages/BlogsPage';
 import { BlogDetailPage } from './pages/BlogDetailPage';
+import { AgentPortalPage } from './pages/AgentPortalPage';
 
 function PatientRouteGuard({ children }: { children: React.ReactNode }) {
   const { session, loading, isConfigured } = useAuth();
@@ -31,6 +32,20 @@ function OpsRouteGuard({ children }: { children: React.ReactNode }) {
   const { isStaff, loading } = useAuth();
   if (loading) return <div className="p-6 text-center text-xs text-slate-500">Checking permissions...</div>;
   if (!isStaff) return <Navigate to="/login" replace />;
+  return <>{children}</>;
+}
+
+function PartnerRouteGuard({ children }: { children: React.ReactNode }) {
+  const { isPartner, isStaff, loading } = useAuth();
+  if (loading) return <div className="p-6 text-center text-xs text-slate-500">Checking permissions...</div>;
+  if (!isPartner && !isStaff) return <Navigate to="/login" replace />;
+  return <>{children}</>;
+}
+
+function AgentRouteGuard({ children }: { children: React.ReactNode }) {
+  const { isAgent, isStaff, loading } = useAuth();
+  if (loading) return <div className="p-6 text-center text-xs text-slate-500">Checking permissions...</div>;
+  if (!isAgent && !isStaff) return <Navigate to="/login" replace />;
   return <>{children}</>;
 }
 
@@ -66,9 +81,17 @@ export function App() {
             <Route
               path="/partner"
               element={
-                <OpsRouteGuard>
+                <PartnerRouteGuard>
                   <PartnerPortalPage />
-                </OpsRouteGuard>
+                </PartnerRouteGuard>
+              }
+            />
+            <Route
+              path="/agent"
+              element={
+                <AgentRouteGuard>
+                  <AgentPortalPage />
+                </AgentRouteGuard>
               }
             />
             <Route path="/docs" element={<FeatureDocsPage />} />

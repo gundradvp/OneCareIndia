@@ -632,7 +632,8 @@ INSERT INTO onecare.roles (role_name, description) VALUES
   ('finance_user', 'Manage quotations, invoices, payments, refunds, and payouts'),
   ('support_user', 'Handle enquiries, complaints, and escalations'),
   ('city_ops_manager', 'Manage city-level partners, coordinators, and SLAs'),
-  ('super_admin', 'Configure users, roles, cities, catalogues, and policies')
+  ('super_admin', 'Configure users, roles, cities, catalogues, and policies'),
+  ('referral_agent', 'Submit and track referred patient enquiries without access to clinical documents')
 ON CONFLICT (role_name) DO NOTHING;
 
 INSERT INTO onecare.specialities (name, category) VALUES
