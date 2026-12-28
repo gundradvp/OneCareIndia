@@ -120,6 +120,13 @@ async function run() {
     process.exit(1);
   }
 
+  // Remove Bolt starter placeholder files if present so Bolt serves our app
+  for (const leftover of ['src', 'dist', 'index.html']) {
+    if (fs.existsSync(leftover)) {
+      fs.rmSync(leftover, { recursive: true, force: true });
+    }
+  }
+
   console.log('\n📦 Installing dependencies (root, client, server)...');
   try {
     execSync('npm run install:all', { stdio: 'inherit' });
