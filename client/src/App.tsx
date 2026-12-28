@@ -11,6 +11,8 @@ import { OpsDashboardPage } from './pages/OpsDashboardPage';
 import { LoginPage } from './pages/LoginPage';
 import { HospitalsDirectoryPage } from './pages/HospitalsDirectoryPage';
 import { HospitalDetailPage } from './pages/HospitalDetailPage';
+import { DoctorsDirectoryPage } from './pages/DoctorsDirectoryPage';
+import { SupportPage } from './pages/SupportPage';
 
 function OpsRouteGuard({ children }: { children: React.ReactNode }) {
   const { isStaff, loading } = useAuth();
@@ -28,6 +30,8 @@ export function App() {
             <Route path="/" element={<PatientHomePage />} />
             <Route path="/hospitals" element={<HospitalsDirectoryPage />} />
             <Route path="/hospitals/:slug" element={<HospitalDetailPage />} />
+            <Route path="/doctors" element={<DoctorsDirectoryPage />} />
+            <Route path="/support" element={<SupportPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/journey" element={<JourneyPage />} />
             <Route path="/services" element={<ServicesPage />} />

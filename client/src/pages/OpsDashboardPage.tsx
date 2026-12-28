@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Users, Clock, AlertTriangle, CheckCircle2, X, Send } from 'lucide-react';
+import { Users, Clock, AlertTriangle, CheckCircle2, X, Send, Receipt } from 'lucide-react';
 import { apiFetch } from '../lib/api';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../lib/AuthContext';
@@ -8,10 +8,11 @@ interface OpsCaseRow {
   case_id: string;
   case_number: string;
   patient_name?: string;
-  patients?: { full_name: string; nationality?: string };
+  patients?: { full_name: string; nationality?: string; phone?: string };
   city_preference?: string;
   cities?: { name: string };
   treatment_category: string;
+  enquiry_description?: string;
   priority: string;
   enquiry_status: string;
   status: string;
@@ -29,12 +30,17 @@ export function OpsDashboardPage() {
   const [noteVisibility, setNoteVisibility] = useState<'internal' | 'patient_visible'>('internal');
   const [notesLog, setNotesLog] = useState<Array<{ content: string; visibility: string }>>([]);
 
+  // Quick Invoice form in Patient 360
+  const [invDesc, setInvDesc] = useState('OneCare Coordination Package');
+  const [invAmount, setInvAmount] = useState('15000');
+  const [invSaved, setInvSaved] = useState<string | null>(null);
+
   useEffect(() => {
     async function loadCases() {
       if (supabase) {
         const { data, error } = await supabase
           .from('patient_cases')
-          .select('case_id, case_number, treatment_category, priority, enquiry_status, status, patients(full_name, nationality), cities(name)')
+          .select('case_id, case_number, treatment_category, enquiry_description, priority, enquiry_status, status, patients(full_name, nationality, phone), cities(name)')
           .order('opened_at', { ascending: false })
           .limit(50);
         if (!error && data) {
@@ -50,6 +56,7 @@ export function OpsDashboardPage() {
   }, []);
 
   async function openCase360(row: OpsCaseRow) {
+    setInvSaved(null);
     if (supabase) {
       const { data: milestones } = await supabase
         .from('journey_milestones')
@@ -74,6 +81,44 @@ export function OpsDashboardPage() {
       setSelectedCase(detail);
     } catch {
       setSelectedCase(row);
+    }
+  }
+
+  async function updateMilestoneStatus(milestoneId: string, nextStatus: string) {
+    if (!selectedCase) return;
+    if (supabase) {
+      await supabase
+        .from('journey_milestones')
+        .update({ status: nextStatus, updated_at: new Date().toISOString() })
+        .eq('milestone_id', milestoneId);
+    }
+    setSelectedCase({
+      ...selectedCase,
+      milestones: (selectedCase.milestones ?? []).map((m) =>
+        m.milestone_id === milestoneId ? { ...m, status: nextStatus } : m
+      ),
+    });
+  }
+
+  async function handleCreateInvoice(e: React.FormEvent) {
+    e.preventDefault();
+    if (!selectedCase) return;
+    const invNum = `OCI-INV-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+    if (supabase) {
+      const { error } = await supabase.from('invoices').insert({
+        case_id: selectedCase.case_id,
+        invoice_number: invNum,
+        description: invDesc,
+        amount_due: Number(invAmount) || 0,
+        currency: 'INR',
+        due_date: new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10),
+        status: 'Unpaid',
+      });
+      if (!error) {
+        setInvSaved(`Invoice ${invNum} issued!`);
+      }
+    } else {
+      setInvSaved(`Invoice ${invNum} issued (demo)`);
     }
   }
 
@@ -191,7 +236,7 @@ export function OpsDashboardPage() {
       {/* Patient 360 Drawer */}
       {selectedCase && (
         <div className="fixed inset-0 z-50 bg-slate-900/40 flex justify-end">
-          <div className="w-full max-w-md bg-white h-full overflow-y-auto p-5 space-y-4 shadow-xl">
+          <div className="w-full max-w-md bg-white h-full overflow-y-auto p-5 space-y-5 shadow-xl">
             <div className="flex items-start justify-between border-b border-slate-200 pb-3">
               <div>
                 <p className="text-xs font-semibold text-brand-600">{selectedCase.case_number}</p>
@@ -201,6 +246,9 @@ export function OpsDashboardPage() {
                 <p className="text-xs text-slate-500">
                   {selectedCase.treatment_category} • {selectedCase.city_preference ?? selectedCase.cities?.name}
                 </p>
+                {selectedCase.patients?.phone && (
+                  <p className="text-xs text-slate-600 mt-0.5">Phone: {selectedCase.patients.phone}</p>
+                )}
               </div>
               <button
                 type="button"
@@ -211,23 +259,65 @@ export function OpsDashboardPage() {
               </button>
             </div>
 
+            {selectedCase.enquiry_description && (
+              <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-700">
+                <p className="font-semibold text-slate-900 mb-1">Enquiry Notes</p>
+                <p>{selectedCase.enquiry_description}</p>
+              </div>
+            )}
+
+            {/* Journey Milestones with live status dropdown */}
             <div className="space-y-2">
               <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                 Journey Milestones
               </h4>
               {(selectedCase.milestones ?? []).map((m) => (
-                <div key={m.milestone_id} className="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 text-xs">
+                <div key={m.milestone_id} className="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 text-xs">
                   <div>
                     <p className="font-medium text-slate-900">{m.title}</p>
                     <p className="text-[11px] text-slate-500">{m.category}</p>
                   </div>
-                  <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-medium">
-                    {m.status}
-                  </span>
+                  <select
+                    value={m.status}
+                    onChange={(e) => updateMilestoneStatus(m.milestone_id, e.target.value)}
+                    className="px-2 py-1 rounded-lg border border-slate-300 bg-white text-[11px] font-medium"
+                  >
+                    {['Pending', 'In Review', 'Scheduled', 'Completed', 'Cancelled'].map((st) => (
+                      <option key={st} value={st}>{st}</option>
+                    ))}
+                  </select>
                 </div>
               ))}
             </div>
 
+            {/* Issue Invoice */}
+            <form onSubmit={handleCreateInvoice} className="space-y-2 pt-2 border-t border-slate-200">
+              <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-500 flex items-center gap-1">
+                <Receipt className="w-3.5 h-3.5" />
+                Issue Patient Invoice
+              </h4>
+              <input
+                type="text"
+                value={invDesc}
+                onChange={(e) => setInvDesc(e.target.value)}
+                className="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs"
+              />
+              <div className="flex gap-2">
+                <input
+                  type="number"
+                  value={invAmount}
+                  onChange={(e) => setInvAmount(e.target.value)}
+                  className="flex-1 rounded-xl border border-slate-300 px-3 py-1.5 text-xs"
+                  placeholder="Amount (INR)"
+                />
+                <button type="submit" className="px-3 py-1.5 rounded-xl bg-sky-500 text-white text-xs font-semibold hover:bg-sky-600">
+                  Issue
+                </button>
+              </div>
+              {invSaved && <p className="text-[11px] text-emerald-700 font-medium">{invSaved}</p>}
+            </form>
+
+            {/* Case Notes */}
             <form onSubmit={handleAddNote} className="space-y-2 pt-2 border-t border-slate-200">
               <div className="flex items-center justify-between">
                 <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-500">Add Case Note</h4>

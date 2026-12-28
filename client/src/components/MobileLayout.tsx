@@ -29,6 +29,7 @@ const MOBILE_NAV_ITEMS = [
 const DESKTOP_NAV_ITEMS = [
   { to: '/', label: 'Home' },
   { to: '/hospitals', label: 'Hospitals' },
+  { to: '/doctors', label: 'Doctors' },
   { to: '/journey', label: 'My Journey' },
   { to: '/services', label: 'Travel & Stay' },
   { to: '/documents', label: 'Documents' },
