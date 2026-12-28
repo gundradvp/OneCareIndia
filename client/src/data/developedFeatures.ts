@@ -20,8 +20,8 @@ export const DEVELOPED_FEATURES: FeatureRelease[] = [
     items: [
       {
         area: 'Frontend',
-        name: 'Site-Wide i18n & RTL Direction',
-        details: 'Expanded i18n.tsx with persisted localStorage preference, automatic dir="rtl" for Arabic, and translated headings, CTAs, filters, and navigation across the site.',
+        name: 'Site-Wide i18n (12 Languages) & RTL Direction',
+        details: 'Supports English, Arabic (RTL), German, French, Spanish, Portuguese, Swahili, Amharic, Yoruba, Hindi, Tamil, and Telugu with persisted localStorage preference.',
         routeOrFile: 'client/src/lib/i18n.tsx',
       },
       {
