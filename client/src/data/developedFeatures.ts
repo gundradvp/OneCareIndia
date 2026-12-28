@@ -13,6 +13,26 @@ export interface FeatureRelease {
 
 export const DEVELOPED_FEATURES: FeatureRelease[] = [
   {
+    version: 'v0.12',
+    date: '28 Dec 2026',
+    title: 'Admin Agent, Stay & Transport Partner Onboarding & Management',
+    summary: 'Full onboarding & management workspace for Referral Agents, Accommodation Partners, Transport Fleets, and pending sign-up applications.',
+    items: [
+      {
+        area: 'Database',
+        name: 'Referral Agents & Partner Management Schema',
+        details: 'Added onecare.referral_agents table plus extended fields on accommodation_partners and transport_partners with RLS.',
+        routeOrFile: 'supabase/migrations/007_agent_partner_management.sql',
+      },
+      {
+        area: 'Frontend',
+        name: 'Partner & Agent Management Workspace',
+        details: '4-tab admin panel in /ops for Pending Applications, Referral Agents (commission %, country, license), Stay Partners (rates, maps, accessibility), and Transport Fleets.',
+        routeOrFile: 'client/src/components/PartnerAgentManagementPanel.tsx',
+      },
+    ],
+  },
+  {
     version: 'v0.11',
     date: '28 Dec 2026',
     title: 'Admin Hospital Onboarding, Management Dashboard & Doctor Roster',

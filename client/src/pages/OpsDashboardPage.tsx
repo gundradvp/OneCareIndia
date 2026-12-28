@@ -4,6 +4,7 @@ import { apiFetch } from '../lib/api';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../lib/AuthContext';
 import { HospitalManagementPanel } from '../components/HospitalManagementPanel';
+import { PartnerAgentManagementPanel, type PartnerApplicationRow } from '../components/PartnerAgentManagementPanel';
 
 interface OpsCaseRow {
   case_id: string;
@@ -21,16 +22,6 @@ interface OpsCaseRow {
 
 interface CaseDetail extends OpsCaseRow {
   milestones?: Array<{ milestone_id: string; category: string; title: string; status: string }>;
-}
-
-interface PartnerApplicationRow {
-  application_id: string;
-  organization_name: string;
-  city_name: string;
-  requested_role: string;
-  license_number: string | null;
-  status: 'pending' | 'approved' | 'rejected';
-  created_at: string;
 }
 
 export function OpsDashboardPage() {
@@ -237,7 +228,7 @@ export function OpsDashboardPage() {
               opsTab === 'approvals' ? 'bg-brand-600 text-white border-brand-600' : 'bg-white text-slate-700 border-slate-200'
             }`}
           >
-            Approvals ({applications.filter((a) => a.status === 'pending').length})
+            Partners &amp; Agents ({applications.filter((a) => a.status === 'pending').length})
           </button>
           <button
             type="button"
@@ -286,76 +277,10 @@ export function OpsDashboardPage() {
       {opsTab === 'hospitals' ? (
         <HospitalManagementPanel />
       ) : opsTab === 'approvals' ? (
-        <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-          <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-slate-900">Hospital, Partner &amp; Agent Applications</h2>
-            <span className="text-xs text-slate-500">{applications.length} total</span>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
-                <tr>
-                  <th className="px-4 py-2.5 font-semibold">Organization</th>
-                  <th className="px-4 py-2.5 font-semibold">Role</th>
-                  <th className="px-4 py-2.5 font-semibold">City</th>
-                  <th className="px-4 py-2.5 font-semibold">License</th>
-                  <th className="px-4 py-2.5 font-semibold">Status</th>
-                  <th className="px-4 py-2.5 font-semibold">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {applications.map((app) => (
-                  <tr key={app.application_id}>
-                    <td className="px-4 py-3 font-medium text-slate-900">{app.organization_name}</td>
-                    <td className="px-4 py-3 text-slate-600">{app.requested_role}</td>
-                    <td className="px-4 py-3 text-slate-600">{app.city_name}</td>
-                    <td className="px-4 py-3 text-slate-500">{app.license_number ?? '—'}</td>
-                    <td className="px-4 py-3">
-                      <span
-                        className={`px-2 py-0.5 rounded-full font-medium ${
-                          app.status === 'approved'
-                            ? 'bg-emerald-50 text-emerald-700'
-                            : app.status === 'rejected'
-                            ? 'bg-red-50 text-red-700'
-                            : 'bg-amber-50 text-amber-800'
-                        }`}
-                      >
-                        {app.status}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      {app.status === 'pending' && (
-                        <div className="flex gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => handleReviewApplication(app.application_id, 'approved')}
-                            className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-semibold hover:bg-emerald-700"
-                          >
-                            Approve
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleReviewApplication(app.application_id, 'rejected')}
-                            className="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 font-semibold hover:bg-red-100"
-                          >
-                            Reject
-                          </button>
-                        </div>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-                {applications.length === 0 && (
-                  <tr>
-                    <td colSpan={6} className="px-4 py-8 text-center text-slate-400">
-                      No pending partner, hospital, or agent applications.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
+        <PartnerAgentManagementPanel
+          applications={applications}
+          onReviewApplication={handleReviewApplication}
+        />
       ) : (
       /* Case Queue Table */
       <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
