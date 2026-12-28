@@ -13,6 +13,26 @@ export interface FeatureRelease {
 
 export const DEVELOPED_FEATURES: FeatureRelease[] = [
   {
+    version: 'v0.11',
+    date: '28 Dec 2026',
+    title: 'Admin Hospital Onboarding, Management Dashboard & Doctor Roster',
+    summary: 'Full Admin hospital onboarding & management module with logo upload, Google Maps coordinates, 22 specialities, facilities checklist, and per-hospital doctor roster.',
+    items: [
+      {
+        area: 'Database',
+        name: 'Extended Hospital & Doctor Schema',
+        details: 'Added slug, logo_url, maps_url, latitude/longitude, facilities[], specialities[], beds_count, doctors_count, and doctor fee/experience columns with RLS.',
+        routeOrFile: 'supabase/migrations/006_hospital_management_details.sql',
+      },
+      {
+        area: 'Frontend',
+        name: 'Hospital Onboarding & Management Dashboard',
+        details: 'Admin tab in /ops to onboard/edit hospitals (logo upload, Google Maps link, coordinates, contacts, accreditations, 22 specialities, facilities, description) and manage doctors.',
+        routeOrFile: 'client/src/components/HospitalManagementPanel.tsx',
+      },
+    ],
+  },
+  {
     version: 'v0.10',
     date: '28 Dec 2026',
     title: 'Site-Wide Multilingual i18n (EN / AR / HI / TA / TE) & RTL Support',

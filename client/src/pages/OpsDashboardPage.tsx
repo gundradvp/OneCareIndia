@@ -3,6 +3,7 @@ import { Users, Clock, AlertTriangle, CheckCircle2, X, Send, Receipt } from 'luc
 import { apiFetch } from '../lib/api';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../lib/AuthContext';
+import { HospitalManagementPanel } from '../components/HospitalManagementPanel';
 
 interface OpsCaseRow {
   case_id: string;
@@ -34,7 +35,7 @@ interface PartnerApplicationRow {
 
 export function OpsDashboardPage() {
   const { session } = useAuth();
-  const [opsTab, setOpsTab] = useState<'cases' | 'approvals'>('cases');
+  const [opsTab, setOpsTab] = useState<'cases' | 'approvals' | 'hospitals'>('cases');
   const [applications, setApplications] = useState<PartnerApplicationRow[]>([]);
   const [cases, setCases] = useState<OpsCaseRow[]>([]);
   const [selectedCase, setSelectedCase] = useState<CaseDetail | null>(null);
@@ -236,7 +237,16 @@ export function OpsDashboardPage() {
               opsTab === 'approvals' ? 'bg-brand-600 text-white border-brand-600' : 'bg-white text-slate-700 border-slate-200'
             }`}
           >
-            Partner &amp; Agent Approvals ({applications.filter((a) => a.status === 'pending').length})
+            Approvals ({applications.filter((a) => a.status === 'pending').length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setOpsTab('hospitals')}
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition ${
+              opsTab === 'hospitals' ? 'bg-brand-600 text-white border-brand-600' : 'bg-white text-slate-700 border-slate-200'
+            }`}
+          >
+            Hospitals &amp; Doctors
           </button>
         </div>
       </div>
@@ -273,7 +283,9 @@ export function OpsDashboardPage() {
         </div>
       </div>
 
-      {opsTab === 'approvals' ? (
+      {opsTab === 'hospitals' ? (
+        <HospitalManagementPanel />
+      ) : opsTab === 'approvals' ? (
         <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
           <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
             <h2 className="text-sm font-semibold text-slate-900">Hospital, Partner &amp; Agent Applications</h2>
