@@ -38,7 +38,6 @@ const DESKTOP_NAV_ITEMS = [
 export function MobileLayout({ children }: MobileLayoutProps) {
   const location = useLocation();
   const isOps = location.pathname.startsWith('/ops');
-  const isWideWeb = isOps || location.pathname.startsWith('/hospitals');
   const { session, profile, isStaff, signOut } = useAuth();
 
   return (
@@ -124,8 +123,8 @@ export function MobileLayout({ children }: MobileLayoutProps) {
         </span>
       </div>
 
-      {/* Main Content */}
-      <main className={`flex-1 w-full mx-auto ${isWideWeb ? 'max-w-6xl p-4 sm:p-6' : 'max-w-md p-4 pb-24'}`}>
+      {/* Main Content: Mobile-first full width, spacious max-w-6xl on desktop */}
+      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 pb-24 lg:pb-10">
         {children}
       </main>
 
@@ -133,7 +132,7 @@ export function MobileLayout({ children }: MobileLayoutProps) {
       {!isOps && (
         <nav
           aria-label="Patient Navigation"
-          className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 max-w-md mx-auto"
+          className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(0,0,0,0.05)]"
         >
           <div className="grid grid-cols-5 h-16">
             {MOBILE_NAV_ITEMS.map(({ to, label, icon: Icon }) => (

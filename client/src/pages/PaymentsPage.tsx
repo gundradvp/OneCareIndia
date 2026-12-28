@@ -39,7 +39,7 @@ export function PaymentsPage() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="max-w-3xl mx-auto space-y-4">
       <div className="bg-white rounded-2xl border border-slate-200 p-4">
         <h1 className="text-base font-semibold text-slate-900">Quotations &amp; Invoices</h1>
         <p className="text-xs text-slate-500 mt-0.5">

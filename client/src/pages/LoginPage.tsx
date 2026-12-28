@@ -50,7 +50,7 @@ export function LoginPage() {
   }
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+    <div className="max-w-md mx-auto bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-sm">
       <div className="text-center space-y-1">
         <div className="w-10 h-10 rounded-xl bg-brand-600 text-white font-bold flex items-center justify-center mx-auto">
           OC

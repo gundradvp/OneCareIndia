@@ -12,7 +12,7 @@ const MILESTONES = [
 
 export function JourneyPage() {
   return (
-    <div className="space-y-4">
+    <div className="max-w-3xl mx-auto space-y-4">
       <div className="bg-white rounded-2xl border border-slate-200 p-4">
         <p className="text-xs text-slate-500">Case #OCI-2026-1042 • Chennai</p>
         <h1 className="text-base font-semibold text-slate-900 mt-0.5">Your Medical Journey Timeline</h1>

@@ -94,7 +94,7 @@ export function EnquiryPage() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="bg-white rounded-2xl border border-slate-200 p-4 space-y-4">
+    <form onSubmit={handleSubmit} className="max-w-2xl mx-auto bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-4 shadow-xs">
       <div>
         <h1 className="text-base font-semibold text-slate-900">New Medical Journey Enquiry</h1>
         <p className="text-xs text-slate-500 mt-0.5">

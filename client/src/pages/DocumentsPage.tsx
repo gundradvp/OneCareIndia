@@ -7,7 +7,7 @@ const SAMPLE_DOCS = [
 
 export function DocumentsPage() {
   return (
-    <div className="space-y-4">
+    <div className="max-w-3xl mx-auto space-y-4">
       <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
         <div className="flex items-center justify-between">
           <h1 className="text-base font-semibold text-slate-900">Medical Document Vault</h1>
