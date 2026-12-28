@@ -460,6 +460,83 @@ GRANT EXECUTE ON FUNCTION onecare.is_onecare_staff() TO authenticated;
 GRANT EXECUTE ON FUNCTION onecare.provision_onecare_user(TEXT, TEXT, TEXT) TO authenticated;
 GRANT EXECUTE ON FUNCTION onecare.get_my_onecare_profile() TO authenticated;
 
+-- Public/authenticated enquiry submission RPC (works from Bolt static & dev without service_role)
+CREATE OR REPLACE FUNCTION onecare.submit_public_enquiry(
+  p_full_name TEXT,
+  p_phone TEXT,
+  p_email TEXT DEFAULT NULL,
+  p_nationality TEXT DEFAULT 'India',
+  p_residence_country TEXT DEFAULT 'India',
+  p_preferred_language TEXT DEFAULT 'en',
+  p_treatment_category TEXT DEFAULT 'Cardiac Sciences',
+  p_preferred_city TEXT DEFAULT 'Chennai',
+  p_travel_party_size INT DEFAULT 1,
+  p_description TEXT DEFAULT '',
+  p_medical_record_consent BOOLEAN DEFAULT FALSE
+)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+AS $$
+DECLARE
+  v_uid UUID := auth.uid();
+  v_city_id UUID;
+  v_patient_id UUID;
+  v_case_id UUID;
+  v_case_number TEXT;
+BEGIN
+  v_case_number := 'OCI-' || to_char(NOW(), 'YYYY') || '-' || floor(1000 + random() * 9000)::INT::TEXT;
+
+  SELECT city_id INTO v_city_id
+  FROM onecare.cities
+  WHERE LOWER(name) = LOWER(p_preferred_city)
+  LIMIT 1;
+
+  IF v_uid IS NOT NULL THEN
+    SELECT patient_id INTO v_patient_id FROM onecare.patients WHERE user_id = v_uid LIMIT 1;
+  END IF;
+
+  IF v_patient_id IS NULL THEN
+    INSERT INTO onecare.patients (user_id, full_name, phone, email, nationality, residence_country, preferred_language)
+    VALUES (v_uid, p_full_name, p_phone, NULLIF(p_email, ''), p_nationality, p_residence_country, p_preferred_language)
+    RETURNING patient_id INTO v_patient_id;
+  END IF;
+
+  INSERT INTO onecare.consent_records (patient_id, consent_type, purpose, granted)
+  VALUES (v_patient_id, 'contact_authorization', 'Coordinator contact for medical travel enquiry', TRUE);
+
+  IF p_medical_record_consent THEN
+    INSERT INTO onecare.consent_records (patient_id, consent_type, purpose, granted)
+    VALUES (v_patient_id, 'medical_record_collection', 'Collection and coordinator review of medical records', TRUE);
+  END IF;
+
+  INSERT INTO onecare.patient_cases (
+    case_number, patient_id, treatment_category, enquiry_description,
+    city_preference_id, travel_party_size, enquiry_status, status
+  )
+  VALUES (
+    v_case_number, v_patient_id, p_treatment_category, p_description,
+    v_city_id, GREATEST(1, p_travel_party_size), 'New', 'Open'
+  )
+  RETURNING case_id INTO v_case_id;
+
+  INSERT INTO onecare.journey_milestones (case_id, category, title, status, sort_order) VALUES
+    (v_case_id, 'Enquiry', 'Enquiry Submitted & Acknowledged', 'Completed', 1),
+    (v_case_id, 'Medical review', 'Coordinator & Medical Review', 'Pending', 2),
+    (v_case_id, 'Consultation', 'Doctor Consultation & Estimate', 'Pending', 3),
+    (v_case_id, 'Travel', 'Visa & Airport Pickup Planning', 'Pending', 4),
+    (v_case_id, 'Accommodation', 'Hospital-Nearby Stay Confirmation', 'Pending', 5),
+    (v_case_id, 'Hospital care', 'Admission, Treatment & Discharge', 'Pending', 6);
+
+  INSERT INTO onecare.audit_events (actor_id, action, entity_type, entity_id, metadata)
+  VALUES (v_uid, 'enquiry.created', 'patient_case', v_case_id, jsonb_build_object('case_number', v_case_number, 'city', p_preferred_city));
+
+  RETURN jsonb_build_object('case_id', v_case_id, 'case_number', v_case_number, 'enquiry_status', 'New');
+END;
+$$;
+
+GRANT EXECUTE ON FUNCTION onecare.submit_public_enquiry(TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, INT, TEXT, BOOLEAN) TO anon, authenticated;
+
 ALTER TABLE onecare.user_accounts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE onecare.user_roles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE onecare.patients ENABLE ROW LEVEL SECURITY;

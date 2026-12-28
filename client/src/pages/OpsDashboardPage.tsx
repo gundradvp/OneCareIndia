@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Users, Clock, AlertTriangle, CheckCircle2, X, Send } from 'lucide-react';
 import { apiFetch } from '../lib/api';
+import { supabase } from '../lib/supabase';
+import { useAuth } from '../lib/AuthContext';
 
 interface OpsCaseRow {
   case_id: string;
@@ -20,6 +22,7 @@ interface CaseDetail extends OpsCaseRow {
 }
 
 export function OpsDashboardPage() {
+  const { session } = useAuth();
   const [cases, setCases] = useState<OpsCaseRow[]>([]);
   const [selectedCase, setSelectedCase] = useState<CaseDetail | null>(null);
   const [noteText, setNoteText] = useState('');
@@ -27,12 +30,45 @@ export function OpsDashboardPage() {
   const [notesLog, setNotesLog] = useState<Array<{ content: string; visibility: string }>>([]);
 
   useEffect(() => {
-    apiFetch<OpsCaseRow[]>('/cases')
-      .then(setCases)
-      .catch(() => setCases([]));
+    async function loadCases() {
+      if (supabase) {
+        const { data, error } = await supabase
+          .from('patient_cases')
+          .select('case_id, case_number, treatment_category, priority, enquiry_status, status, patients(full_name, nationality), cities(name)')
+          .order('opened_at', { ascending: false })
+          .limit(50);
+        if (!error && data) {
+          setCases(data as unknown as OpsCaseRow[]);
+          return;
+        }
+      }
+      apiFetch<OpsCaseRow[]>('/cases')
+        .then(setCases)
+        .catch(() => setCases([]));
+    }
+    loadCases();
   }, []);
 
   async function openCase360(row: OpsCaseRow) {
+    if (supabase) {
+      const { data: milestones } = await supabase
+        .from('journey_milestones')
+        .select('milestone_id, category, title, status')
+        .eq('case_id', row.case_id)
+        .order('sort_order');
+      const { data: notes } = await supabase
+        .from('case_notes')
+        .select('content, visibility')
+        .eq('case_id', row.case_id)
+        .order('created_at', { ascending: false });
+      setNotesLog((notes as Array<{ content: string; visibility: string }>) ?? []);
+      setSelectedCase({
+        ...row,
+        milestones: (milestones as CaseDetail['milestones']) ?? [],
+      });
+      return;
+    }
+
     try {
       const detail = await apiFetch<CaseDetail>(`/cases/${row.case_id}`);
       setSelectedCase(detail);
@@ -44,10 +80,19 @@ export function OpsDashboardPage() {
   async function handleAddNote(e: React.FormEvent) {
     e.preventDefault();
     if (!selectedCase || !noteText.trim()) return;
-    await apiFetch(`/cases/${selectedCase.case_id}/notes`, {
-      method: 'POST',
-      body: JSON.stringify({ content: noteText, visibility: noteVisibility }),
-    });
+    if (supabase && session?.user?.id) {
+      await supabase.from('case_notes').insert({
+        case_id: selectedCase.case_id,
+        author_id: session.user.id,
+        content: noteText,
+        visibility: noteVisibility,
+      });
+    } else {
+      await apiFetch(`/cases/${selectedCase.case_id}/notes`, {
+        method: 'POST',
+        body: JSON.stringify({ content: noteText, visibility: noteVisibility }),
+      });
+    }
     setNotesLog((prev) => [{ content: noteText, visibility: noteVisibility }, ...prev]);
     setNoteText('');
   }

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { CheckCircle2, AlertCircle } from 'lucide-react';
 import { apiFetch } from '../lib/api';
+import { supabase } from '../lib/supabase';
 
 const CITIES = ['Chennai', 'Hyderabad', 'Bengaluru', 'Delhi', 'Mumbai'];
 const SPECIALITIES = [
@@ -42,11 +43,29 @@ export function EnquiryPage() {
 
     setSubmitting(true);
     try {
-      const res = await apiFetch<{ case_number: string }>('/enquiries', {
-        method: 'POST',
-        body: JSON.stringify(form),
-      });
-      setCreatedCaseNumber(res.case_number);
+      if (supabase) {
+        const { data, error: rpcErr } = await supabase.rpc('submit_public_enquiry', {
+          p_full_name: form.fullName,
+          p_phone: form.phone,
+          p_email: form.email || null,
+          p_nationality: form.nationality,
+          p_residence_country: form.residenceCountry,
+          p_preferred_language: form.preferredLanguage,
+          p_treatment_category: form.treatmentCategory,
+          p_preferred_city: form.preferredCity,
+          p_travel_party_size: form.travelPartySize,
+          p_description: form.description,
+          p_medical_record_consent: form.medicalRecordConsent,
+        });
+        if (rpcErr) throw rpcErr;
+        setCreatedCaseNumber((data as { case_number: string }).case_number);
+      } else {
+        const res = await apiFetch<{ case_number: string }>('/enquiries', {
+          method: 'POST',
+          body: JSON.stringify(form),
+        });
+        setCreatedCaseNumber(res.case_number);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to submit enquiry');
     } finally {
