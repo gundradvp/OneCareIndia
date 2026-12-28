@@ -4,6 +4,7 @@ import {
   Home,
   Route,
   Building2,
+  Stethoscope,
   FileText,
   LifeBuoy,
   LayoutGrid,
@@ -19,7 +20,15 @@ interface MobileLayoutProps {
   children: React.ReactNode;
 }
 
-const MOBILE_NAV_ITEMS = [
+const PUBLIC_MOBILE_NAV = [
+  { to: '/', label: 'Home', icon: Home },
+  { to: '/hospitals', label: 'Hospitals', icon: Building2 },
+  { to: '/doctors', label: 'Doctors', icon: Stethoscope },
+  { to: '/services', label: 'Services', icon: Route },
+  { to: '/enquiry', label: 'Enquiry', icon: LifeBuoy },
+];
+
+const AUTH_MOBILE_NAV = [
   { to: '/', label: 'Home', icon: Home },
   { to: '/hospitals', label: 'Hospitals', icon: Building2 },
   { to: '/journey', label: 'Journey', icon: Route },
@@ -28,20 +37,23 @@ const MOBILE_NAV_ITEMS = [
 ];
 
 const DESKTOP_NAV_ITEMS = [
-  { to: '/', label: 'Home' },
-  { to: '/hospitals', label: 'Hospitals' },
-  { to: '/doctors', label: 'Doctors' },
-  { to: '/journey', label: 'My Journey' },
-  { to: '/services', label: 'Travel & Stay' },
-  { to: '/documents', label: 'Documents' },
-  { to: '/payments', label: 'Invoices' },
-  { to: '/enquiry', label: 'Tele-Consultation' },
+  { to: '/', label: 'Home', authOnly: false },
+  { to: '/hospitals', label: 'Hospitals', authOnly: false },
+  { to: '/doctors', label: 'Doctors', authOnly: false },
+  { to: '/journey', label: 'My Journey', authOnly: true },
+  { to: '/services', label: 'Travel & Stay', authOnly: false },
+  { to: '/documents', label: 'Documents', authOnly: true },
+  { to: '/payments', label: 'Invoices', authOnly: true },
+  { to: '/enquiry', label: 'Tele-Consultation', authOnly: false },
 ];
 
 export function MobileLayout({ children }: MobileLayoutProps) {
   const location = useLocation();
   const isOps = location.pathname.startsWith('/ops');
-  const { session, profile, isStaff, signOut } = useAuth();
+  const { session, profile, isStaff, isConfigured, signOut } = useAuth();
+  const isAuthenticated = !isConfigured || Boolean(session);
+  const visibleDesktopNav = DESKTOP_NAV_ITEMS.filter((item) => !item.authOnly || isAuthenticated);
+  const visibleMobileNav = isAuthenticated ? AUTH_MOBILE_NAV : PUBLIC_MOBILE_NAV;
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
@@ -66,7 +78,7 @@ export function MobileLayout({ children }: MobileLayoutProps) {
 
           {/* Desktop Horizontal Navigation */}
           <nav aria-label="Desktop Navigation" className="hidden lg:flex items-center gap-5">
-            {DESKTOP_NAV_ITEMS.map(({ to, label }) => (
+            {visibleDesktopNav.map(({ to, label }) => (
               <NavLink
                 key={to}
                 to={to}
@@ -163,17 +175,20 @@ export function MobileLayout({ children }: MobileLayoutProps) {
               {/* Col 2: Company Links */}
               <div className="space-y-2.5 text-xs text-slate-700">
                 <Link to="/hospitals" className="block hover:text-sky-600 transition">Partner Hospitals</Link>
+                <Link to="/doctors" className="block hover:text-sky-600 transition">Find Specialists</Link>
                 <Link to="/enquiry" className="block hover:text-sky-600 transition">Contact Us</Link>
                 <Link to="/services" className="block hover:text-sky-600 transition">Travel &amp; Stay</Link>
-                <Link to="/journey" className="block hover:text-sky-600 transition">Patient Journey</Link>
-                <Link to="/documents" className="block hover:text-sky-600 transition">Medical Vault</Link>
+                {isAuthenticated && (
+                  <Link to="/journey" className="block hover:text-sky-600 transition">Patient Journey</Link>
+                )}
               </div>
 
               {/* Col 3: Policy & Packages */}
               <div className="space-y-2.5 text-xs text-slate-700">
-                <Link to="/payments" className="block hover:text-sky-600 transition">Packages &amp; Invoices</Link>
                 <Link to="/docs" className="block hover:text-sky-600 transition">Developed Features (PDF)</Link>
-                <Link to="/support" className="block hover:text-sky-600 transition">Support &amp; Escalations</Link>
+                {isAuthenticated && (
+                  <Link to="/payments" className="block hover:text-sky-600 transition">Packages &amp; Invoices</Link>
+                )}
                 <a href="#terms" className="block hover:text-sky-600 transition">Terms &amp; Conditions</a>
                 <a href="#privacy" className="block hover:text-sky-600 transition">Privacy Policy</a>
               </div>
@@ -212,7 +227,7 @@ export function MobileLayout({ children }: MobileLayoutProps) {
           className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(0,0,0,0.05)]"
         >
           <div className="grid grid-cols-5 h-16">
-            {MOBILE_NAV_ITEMS.map(({ to, label, icon: Icon }) => (
+            {visibleMobileNav.map(({ to, label, icon: Icon }) => (
               <NavLink
                 key={to}
                 to={to}

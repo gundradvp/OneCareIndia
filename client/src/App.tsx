@@ -15,6 +15,13 @@ import { DoctorsDirectoryPage } from './pages/DoctorsDirectoryPage';
 import { SupportPage } from './pages/SupportPage';
 import { FeatureDocsPage } from './pages/FeatureDocsPage';
 
+function PatientRouteGuard({ children }: { children: React.ReactNode }) {
+  const { session, loading, isConfigured } = useAuth();
+  if (loading) return <div className="p-6 text-center text-xs text-slate-500">Checking session...</div>;
+  if (isConfigured && !session) return <Navigate to="/login" replace />;
+  return <>{children}</>;
+}
+
 function OpsRouteGuard({ children }: { children: React.ReactNode }) {
   const { isStaff, loading } = useAuth();
   if (loading) return <div className="p-6 text-center text-xs text-slate-500">Checking permissions...</div>;
@@ -32,13 +39,41 @@ export function App() {
             <Route path="/hospitals" element={<HospitalsDirectoryPage />} />
             <Route path="/hospitals/:slug" element={<HospitalDetailPage />} />
             <Route path="/doctors" element={<DoctorsDirectoryPage />} />
-            <Route path="/support" element={<SupportPage />} />
+            <Route
+              path="/support"
+              element={
+                <PatientRouteGuard>
+                  <SupportPage />
+                </PatientRouteGuard>
+              }
+            />
             <Route path="/docs" element={<FeatureDocsPage />} />
             <Route path="/login" element={<LoginPage />} />
-            <Route path="/journey" element={<JourneyPage />} />
+            <Route
+              path="/journey"
+              element={
+                <PatientRouteGuard>
+                  <JourneyPage />
+                </PatientRouteGuard>
+              }
+            />
             <Route path="/services" element={<ServicesPage />} />
-            <Route path="/documents" element={<DocumentsPage />} />
-            <Route path="/payments" element={<PaymentsPage />} />
+            <Route
+              path="/documents"
+              element={
+                <PatientRouteGuard>
+                  <DocumentsPage />
+                </PatientRouteGuard>
+              }
+            />
+            <Route
+              path="/payments"
+              element={
+                <PatientRouteGuard>
+                  <PaymentsPage />
+                </PatientRouteGuard>
+              }
+            />
             <Route path="/enquiry" element={<EnquiryPage />} />
             <Route
               path="/ops"

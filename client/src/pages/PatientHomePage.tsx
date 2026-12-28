@@ -10,10 +10,13 @@ import {
   Receipt,
   Sparkles,
 } from 'lucide-react';
+import { useAuth } from '../lib/AuthContext';
 
 const LAUNCH_CITIES = ['Chennai', 'Hyderabad', 'Bengaluru', 'Delhi', 'Mumbai'];
 
 export function PatientHomePage() {
+  const { session, isConfigured } = useAuth();
+  const isAuthenticated = !isConfigured || Boolean(session);
   return (
     <div className="space-y-5">
       {/* Hero / Case Summary Card */}
@@ -99,12 +102,14 @@ export function PatientHomePage() {
               <p className="text-[11px] text-slate-500 mt-0.5">JCI &amp; NABH network</p>
             </Link>
             <Link
-              to="/documents"
+              to={isAuthenticated ? '/documents' : '/login'}
               className="bg-white rounded-2xl border border-slate-200 p-4 hover:border-brand-500 hover:shadow-sm active:scale-[0.99] transition"
             >
               <ShieldCheck className="w-6 h-6 text-brand-600 mb-2" />
               <p className="text-xs sm:text-sm font-semibold text-slate-900">Medical Vault</p>
-              <p className="text-[11px] text-slate-500 mt-0.5">Reports &amp; consent</p>
+              <p className="text-[11px] text-slate-500 mt-0.5">
+                {isAuthenticated ? 'Reports & consent' : 'Sign in to access'}
+              </p>
             </Link>
             <Link
               to="/services"
@@ -115,12 +120,14 @@ export function PatientHomePage() {
               <p className="text-[11px] text-slate-500 mt-0.5">Visa, pickup, stay</p>
             </Link>
             <Link
-              to="/payments"
+              to={isAuthenticated ? '/payments' : '/login'}
               className="bg-white rounded-2xl border border-slate-200 p-4 hover:border-brand-500 hover:shadow-sm active:scale-[0.99] transition"
             >
               <Receipt className="w-6 h-6 text-brand-600 mb-2" />
               <p className="text-xs sm:text-sm font-semibold text-slate-900">Invoices</p>
-              <p className="text-[11px] text-slate-500 mt-0.5">Quotes &amp; pay</p>
+              <p className="text-[11px] text-slate-500 mt-0.5">
+                {isAuthenticated ? 'Quotes & pay' : 'Sign in to view'}
+              </p>
             </Link>
           </section>
         </div>

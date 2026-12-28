@@ -42,6 +42,12 @@ export const DEVELOPED_FEATURES: FeatureRelease[] = [
         details: 'Live release log of everything built so far with 1-click Print/Save as PDF and Markdown (.md) download.',
         routeOrFile: '/docs',
       },
+      {
+        area: 'Frontend',
+        name: 'Authenticated Route & Nav Guards',
+        details: 'My Journey, Medical Document Vault, Invoices, and Support are hidden from unauthenticated visitors and guarded by PatientRouteGuard.',
+        routeOrFile: 'client/src/App.tsx',
+      },
     ],
   },
   {
