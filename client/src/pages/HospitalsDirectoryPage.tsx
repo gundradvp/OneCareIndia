@@ -43,6 +43,7 @@ import {
 } from '../data/hospitalsCatalog';
 import { BLOG_POSTS } from '../data/blogsCatalog';
 import { BlogIllustration } from '../components/BlogIllustration';
+import { useI18n } from '../lib/i18n';
 import { supabase } from '../lib/supabase';
 import { apiFetch } from '../lib/api';
 
@@ -133,6 +134,7 @@ function HospitalRowCard({ hospital }: { hospital: HospitalRecord }) {
 }
 
 export function HospitalsDirectoryPage() {
+  const { t } = useI18n();
   const [hospitalType, setHospitalType] = useState<string>('');
   const [treatment, setTreatment] = useState<string>('');
   const [cityFilter, setCityFilter] = useState<string>('');
@@ -244,7 +246,7 @@ export function HospitalsDirectoryPage() {
             }}
             className="h-11 rounded-md border border-sky-400 px-3 text-sm bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-400"
           >
-            <option value="">Hospital Type</option>
+            <option value="">{t('hospitalType')}</option>
             <option value="Allopathy">Allopathy</option>
             <option value="Ayurveda">Ayurveda</option>
             <option value="Wellness">Wellness</option>
@@ -256,7 +258,7 @@ export function HospitalsDirectoryPage() {
             onChange={(e) => setTreatment(e.target.value)}
             className="h-11 rounded-md border border-sky-400 px-3 text-sm bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-400"
           >
-            <option value="">{hospitalType ? 'Select Treatment' : 'Select Hospital Type first'}</option>
+            <option value="">{hospitalType ? t('selectTreatment') : 'Select Hospital Type first'}</option>
             {availableTreatments.map((t) => (
               <option key={t} value={t}>
                 {t}
@@ -269,7 +271,7 @@ export function HospitalsDirectoryPage() {
             onChange={(e) => setCityFilter(e.target.value)}
             className="h-11 rounded-md border border-sky-400 px-3 text-sm bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-400"
           >
-            <option value="">City (All 5 Hubs)</option>
+            <option value="">{t('allCities')}</option>
             {CITIES.map((c) => (
               <option key={c} value={c}>
                 {c}
@@ -282,7 +284,7 @@ export function HospitalsDirectoryPage() {
             className="h-11 rounded-md bg-sky-500 text-white font-semibold text-sm inline-flex items-center justify-center gap-2 hover:bg-sky-600 transition shadow-sm"
           >
             <Search className="w-4 h-4" />
-            Search
+            {t('search')}
           </button>
         </form>
       </section>
@@ -294,23 +296,23 @@ export function HospitalsDirectoryPage() {
             OneCare India (Sandhya) Partner Network
           </p>
           <h1 className="text-2xl md:text-3xl font-extrabold leading-tight">
-            WHERE HEALING MEETS HOSPITALITY
+            {t('heroBannerTitle')}
           </h1>
           <p className="text-sm text-sky-100">
-            Top Accredited Hospitals. Transparent Estimates. Named Case Coordinators across Chennai, Hyderabad, Bengaluru, Delhi &amp; Mumbai.
+            {t('heroBannerSub')}
           </p>
         </div>
         <a
           href="#tele-consultation"
           className="shrink-0 px-6 py-3 rounded-full bg-slate-900 text-white text-xs font-bold uppercase tracking-wider hover:bg-slate-800 transition shadow"
         >
-          Consult Now
+          {t('consultNow')}
         </a>
       </section>
 
       {/* 3. Speciality Icon Grid (22 Specialities with custom vector icons) */}
       <section className="space-y-6">
-        <h2 className="text-2xl font-bold text-center text-sky-500">Speciality</h2>
+        <h2 className="text-2xl font-bold text-center text-sky-500">{t('specialityHeading')}</h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
           {visibleSpecialities.map((spec) => {
             const active = appliedFilter.spec === spec.name;
@@ -352,7 +354,7 @@ export function HospitalsDirectoryPage() {
             onClick={() => setShowAllSpecialities((v) => !v)}
             className="px-6 py-2 rounded-md border border-sky-500 bg-white text-slate-800 text-xs font-semibold hover:bg-sky-50 transition"
           >
-            {showAllSpecialities ? 'Show Less' : `View All ${SPECIALITIES_LIST.length} Specialities`}
+            {showAllSpecialities ? t('showLess') : `${t('viewMore')} (${SPECIALITIES_LIST.length})`}
           </button>
         </div>
       </section>
@@ -387,7 +389,7 @@ export function HospitalsDirectoryPage() {
             <div className="flex items-center justify-between">
               <div className="flex-1" />
               <h2 className="text-xl md:text-2xl font-bold text-sky-500 text-center">
-                Top Rated Hospitals In India
+                {t('topRatedHospitals')}
               </h2>
               <div className="flex-1 text-right">
                 <Link to="/services" className="text-xs font-semibold text-sky-600 hover:underline inline-flex items-center">
@@ -406,7 +408,7 @@ export function HospitalsDirectoryPage() {
             <div className="flex items-center justify-between">
               <div className="flex-1" />
               <h2 className="text-xl md:text-2xl font-bold text-sky-500 text-center">
-                Popular Hospitals In Metros
+                {t('popularMetros')}
               </h2>
               <div className="flex-1 text-right">
                 <Link to="/services" className="text-xs font-semibold text-sky-600 hover:underline inline-flex items-center">
@@ -425,7 +427,7 @@ export function HospitalsDirectoryPage() {
             <div className="flex items-center justify-between">
               <div className="flex-1" />
               <h2 className="text-xl md:text-2xl font-bold text-sky-500 text-center">
-                Hospitals In Top Travel Destinations
+                {t('topDestinations')}
               </h2>
               <div className="flex-1 text-right">
                 <Link to="/services" className="text-xs font-semibold text-sky-600 hover:underline inline-flex items-center">
@@ -444,7 +446,7 @@ export function HospitalsDirectoryPage() {
 
       {/* 5. Patient Testimonials */}
       <section className="space-y-10 pt-4">
-        <h2 className="text-2xl font-bold text-center text-sky-500">Patient Testimonials</h2>
+        <h2 className="text-2xl font-bold text-center text-sky-500">{t('testimonials')}</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4">
           {TESTIMONIALS.map((t) => (
             <div key={t.id} className="bg-white rounded-lg shadow-md border border-slate-100 p-6 pt-10 relative text-center">
@@ -460,7 +462,7 @@ export function HospitalsDirectoryPage() {
 
       {/* 6. Why Choose Us? (6-Point Grid) */}
       <section className="space-y-6 pt-4">
-        <h2 className="text-2xl font-bold text-center text-sky-500">Why Choose Us?</h2>
+        <h2 className="text-2xl font-bold text-center text-sky-500">{t('whyChooseUs')}</h2>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
           {[
             { icon: Stethoscope, label: 'Curated Doctor-Hospital-Destination' },
@@ -482,7 +484,7 @@ export function HospitalsDirectoryPage() {
 
       {/* 7. Blogs Section */}
       <section className="space-y-6 pt-4">
-        <h2 className="text-2xl font-bold text-center text-sky-500">Blogs</h2>
+        <h2 className="text-2xl font-bold text-center text-sky-500">{t('blogsHeading')}</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {BLOG_POSTS.slice(0, 3).map((post) => (
             <div
@@ -502,7 +504,7 @@ export function HospitalsDirectoryPage() {
                   to={`/blogs/${post.slug}`}
                   className="inline-flex items-center gap-1 text-xs font-semibold text-sky-600 hover:underline"
                 >
-                  Read More <ChevronRight className="w-3.5 h-3.5" />
+                  {t('readMore')} <ChevronRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
             </div>
@@ -521,8 +523,8 @@ export function HospitalsDirectoryPage() {
       {/* 8. Free Tele-Consultation Lead Form */}
       <section id="tele-consultation" className="max-w-2xl mx-auto bg-white rounded-xl shadow-lg border border-slate-100 p-6 md:p-8 space-y-5">
         <div className="text-center space-y-1">
-          <h2 className="text-xl md:text-2xl font-bold text-sky-500">Need Help? We will assist you!</h2>
-          <p className="text-xs md:text-sm text-slate-600">Book your free tele consultation now!</p>
+          <h2 className="text-xl md:text-2xl font-bold text-sky-500">{t('needHelpTitle')}</h2>
+          <p className="text-xs md:text-sm text-slate-600">{t('needHelpSub')}</p>
         </div>
 
         {submittedRef ? (
@@ -623,7 +625,7 @@ export function HospitalsDirectoryPage() {
                 disabled={submitting}
                 className="px-10 py-2.5 rounded-md bg-sky-500 text-white text-sm font-semibold hover:bg-sky-600 disabled:opacity-60 transition shadow"
               >
-                {submitting ? 'Submitting...' : 'Submit'}
+                {submitting ? 'Submitting...' : t('submit')}
               </button>
             </div>
           </form>

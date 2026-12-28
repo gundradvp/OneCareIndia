@@ -4,8 +4,10 @@ import { MapPin, Languages, Award, Video, CheckCircle2, X } from 'lucide-react';
 import { DOCTORS_CATALOG, type DoctorRecord } from '../data/doctorsCatalog';
 import { supabase } from '../lib/supabase';
 import { apiFetch } from '../lib/api';
+import { useI18n } from '../lib/i18n';
 
 export function DoctorsDirectoryPage() {
+  const { t } = useI18n();
   const [city, setCity] = useState('');
   const [speciality, setSpeciality] = useState('');
   const [bookingDoc, setBookingDoc] = useState<DoctorRecord | null>(null);
@@ -60,7 +62,7 @@ export function DoctorsDirectoryPage() {
     <div className="space-y-6 pb-10">
       <div className="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs">
         <div>
-          <h1 className="text-xl font-bold text-sky-600">Find Verified Specialists</h1>
+          <h1 className="text-xl font-bold text-sky-600">{t('findSpecialists')}</h1>
           <p className="text-xs text-slate-500 mt-0.5">
             Book video or in-person consultations with partner specialists across India
           </p>
@@ -136,7 +138,7 @@ export function DoctorsDirectoryPage() {
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-500 text-white text-xs font-semibold hover:bg-sky-600 transition"
               >
                 <Video className="w-3.5 h-3.5" />
-                Book Consult
+                {t('bookConsult')}
               </button>
             </div>
           </div>

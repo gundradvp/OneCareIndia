@@ -14,12 +14,14 @@ import {
   UserPlus,
 } from 'lucide-react';
 import { useAuth } from '../lib/AuthContext';
+import { useI18n } from '../lib/i18n';
 import { useActivePatientCase } from '../hooks/useActivePatientCase';
 
 const LAUNCH_CITIES = ['Chennai', 'Hyderabad', 'Bengaluru', 'Delhi', 'Mumbai'];
 
 export function PatientHomePage() {
   const { session, isConfigured } = useAuth();
+  const { t } = useI18n();
   const { activeCase } = useActivePatientCase();
   const isLoggedIn = Boolean(session) || !isConfigured;
   const nextStep = activeCase?.milestones.find((m) => m.status !== 'Completed') ?? activeCase?.milestones[0];
@@ -42,14 +44,14 @@ export function PatientHomePage() {
               </div>
             ) : (
               <span className="inline-block text-xs font-semibold bg-white/20 px-3 py-1 rounded-full">
-                Medical Tourism &amp; Patient Care in India
+                {t('heroBadge')}
               </span>
             )}
             <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight">
-              One trusted point of contact for your care in India
+              {t('heroTitle')}
             </h1>
             <p className="text-xs sm:text-sm text-brand-100">
-              Coordinated care across accredited hospitals, medical visa, airport pickup, stay &amp; post-treatment recovery.
+              {t('heroSubtitle')}
             </p>
           </div>
 
@@ -59,13 +61,13 @@ export function PatientHomePage() {
               className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 bg-white text-brand-900 font-semibold text-xs sm:text-sm py-2.5 px-4 rounded-xl hover:bg-brand-50 active:scale-[0.99] transition shadow-xs"
             >
               <Building2 className="w-4 h-4" />
-              Browse Hospitals
+              {t('browseHospitals')}
             </Link>
             <Link
               to="/enquiry"
               className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 bg-brand-500 text-white font-semibold text-xs sm:text-sm py-2.5 px-4 rounded-xl hover:bg-brand-400 active:scale-[0.99] transition"
             >
-              {isLoggedIn ? 'New Enquiry' : 'Free Consultation'}
+              {isLoggedIn ? t('newEnquiry') : t('freeConsult')}
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -79,7 +81,7 @@ export function PatientHomePage() {
             /* Logged-in Patient: Next Milestone */
             <section className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 shadow-xs">
               <div className="flex items-center justify-between">
-                <h2 className="text-sm sm:text-base font-semibold text-slate-900">Next Scheduled Step</h2>
+                <h2 className="text-sm sm:text-base font-semibold text-slate-900">{t('nextStep')}</h2>
                 <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700">
                   {nextStep?.status ?? 'No Active Step'}
                 </span>
@@ -107,19 +109,19 @@ export function PatientHomePage() {
           ) : (
             /* Public Visitor: How It Works */
             <section className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4 shadow-xs">
-              <h2 className="text-sm sm:text-base font-semibold text-slate-900">How OneCare India (Sandhya) Works</h2>
+              <h2 className="text-sm sm:text-base font-semibold text-slate-900">{t('howItWorks')}</h2>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                 <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-                  <p className="font-bold text-brand-700">1. Share Enquiry</p>
-                  <p className="text-slate-600">Submit your medical needs and receive hospital &amp; doctor options.</p>
+                  <p className="font-bold text-brand-700">{t('step1Title')}</p>
+                  <p className="text-slate-600">{t('step1Desc')}</p>
                 </div>
                 <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-                  <p className="font-bold text-brand-700">2. Travel &amp; Visa</p>
-                  <p className="text-slate-600">Get hospital invitation letters, airport pickup, and nearby stay.</p>
+                  <p className="font-bold text-brand-700">{t('step2Title')}</p>
+                  <p className="text-slate-600">{t('step2Desc')}</p>
                 </div>
                 <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-                  <p className="font-bold text-brand-700">3. Care &amp; Recovery</p>
-                  <p className="text-slate-600">Track every milestone with a dedicated personal coordinator.</p>
+                  <p className="font-bold text-brand-700">{t('step3Title')}</p>
+                  <p className="text-slate-600">{t('step3Desc')}</p>
                 </div>
               </div>
             </section>
@@ -188,7 +190,7 @@ export function PatientHomePage() {
             <section className="bg-white rounded-2xl border border-slate-200 p-5 flex items-center justify-between gap-3 shadow-xs">
               <div>
                 <p className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">
-                  Your Case Coordinator
+                  {t('yourCoordinator')}
                 </p>
                 <p className="text-base font-bold text-slate-900 mt-1">Ananya Rao</p>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -205,16 +207,14 @@ export function PatientHomePage() {
             </section>
           ) : (
             <section className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 shadow-xs">
-              <p className="text-sm font-bold text-slate-900">Already have a case?</p>
-              <p className="text-xs text-slate-600">
-                Sign in to view your journey milestones, upload medical reports, and pay invoices.
-              </p>
+              <p className="text-sm font-bold text-slate-900">{t('alreadyHaveCase')}</p>
+              <p className="text-xs text-slate-600">{t('signInDesc')}</p>
               <Link
                 to="/login"
                 className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-semibold hover:bg-brand-700 transition"
               >
                 <LogIn className="w-3.5 h-3.5" />
-                Sign In to Your Account
+                {t('signInBtn')}
               </Link>
             </section>
           )}
@@ -222,7 +222,7 @@ export function PatientHomePage() {
           <section className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
             <div className="flex items-center gap-1.5 mb-3">
               <MapPin className="w-4 h-4 text-brand-600" />
-              <h2 className="text-sm font-semibold text-slate-900">Active Service Cities</h2>
+              <h2 className="text-sm font-semibold text-slate-900">{t('activeCities')}</h2>
             </div>
             <div className="flex flex-wrap gap-2">
               {LAUNCH_CITIES.map((city) => (

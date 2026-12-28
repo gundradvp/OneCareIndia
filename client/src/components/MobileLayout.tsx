@@ -22,19 +22,19 @@ interface MobileLayoutProps {
 }
 
 const PUBLIC_MOBILE_NAV = [
-  { to: '/', label: 'Home', icon: Home },
-  { to: '/hospitals', label: 'Hospitals', icon: Building2 },
-  { to: '/doctors', label: 'Doctors', icon: Stethoscope },
-  { to: '/services', label: 'Services', icon: Route },
-  { to: '/enquiry', label: 'Enquiry', icon: LifeBuoy },
+  { to: '/', key: 'home', icon: Home },
+  { to: '/hospitals', key: 'hospitals', icon: Building2 },
+  { to: '/doctors', key: 'doctors', icon: Stethoscope },
+  { to: '/services', key: 'services', icon: Route },
+  { to: '/enquiry', key: 'enquiry', icon: LifeBuoy },
 ];
 
 const AUTH_MOBILE_NAV = [
-  { to: '/', label: 'Home', icon: Home },
-  { to: '/hospitals', label: 'Hospitals', icon: Building2 },
-  { to: '/journey', label: 'Journey', icon: Route },
-  { to: '/documents', label: 'Vault', icon: FileText },
-  { to: '/enquiry', label: 'Enquiry', icon: LifeBuoy },
+  { to: '/', key: 'home', icon: Home },
+  { to: '/hospitals', key: 'hospitals', icon: Building2 },
+  { to: '/journey', key: 'journey', icon: Route },
+  { to: '/documents', key: 'documents', icon: FileText },
+  { to: '/enquiry', key: 'enquiry', icon: LifeBuoy },
 ];
 
 const DESKTOP_NAV_ITEMS = [
@@ -73,8 +73,8 @@ export function MobileLayout({ children }: MobileLayoutProps) {
                 {profile
                   ? `${profile.full_name} (${profile.roles[0] ?? 'patient'})`
                   : isOps
-                  ? 'Operations Portal'
-                  : 'Medical Travel Partner'}
+                  ? t('opsPortal')
+                  : t('appSubtitle')}
               </p>
             </div>
           </Link>
@@ -119,7 +119,7 @@ export function MobileLayout({ children }: MobileLayoutProps) {
               title="View Developed Features & Export PDF"
             >
               <FileCode2 className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Build Docs</span>
+              <span className="hidden sm:inline">{t('buildDocs')}</span>
             </Link>
 
             {(isPartner || isStaff) && (
@@ -127,7 +127,7 @@ export function MobileLayout({ children }: MobileLayoutProps) {
                 to="/partner"
                 className="hidden md:inline-flex items-center px-2.5 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition"
               >
-                Partner
+                {t('partner')}
               </Link>
             )}
             {(isAgent || isStaff) && (
@@ -135,7 +135,7 @@ export function MobileLayout({ children }: MobileLayoutProps) {
                 to="/agent"
                 className="hidden md:inline-flex items-center px-2.5 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition"
               >
-                Agent
+                {t('agent')}
               </Link>
             )}
             {isStaff && (
@@ -144,7 +144,7 @@ export function MobileLayout({ children }: MobileLayoutProps) {
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition"
               >
                 <LayoutGrid className="w-3.5 h-3.5" />
-                {isOps ? 'Patient App' : 'Ops Portal'}
+                {isOps ? t('patientApp') : t('opsPortal')}
               </Link>
             )}
 
@@ -153,10 +153,10 @@ export function MobileLayout({ children }: MobileLayoutProps) {
                 type="button"
                 onClick={() => signOut()}
                 className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-medium bg-red-50 text-red-700 hover:bg-red-100 transition"
-                title="Sign Out"
+                title={t('signOut')}
               >
                 <LogOut className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Sign Out</span>
+                <span className="hidden sm:inline">{t('signOut')}</span>
               </button>
             ) : (
               <Link
@@ -164,7 +164,7 @@ export function MobileLayout({ children }: MobileLayoutProps) {
                 className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-brand-600 text-white hover:bg-brand-700 transition"
               >
                 <LogIn className="w-3.5 h-3.5" />
-                Sign In
+                {t('signIn')}
               </Link>
             )}
           </div>
@@ -189,7 +189,7 @@ export function MobileLayout({ children }: MobileLayoutProps) {
                   </div>
                   <span className="text-base font-bold text-slate-900">OneCare India (Sandhya)</span>
                 </Link>
-                <p className="text-xs text-slate-600">Your Path to Wellness Starts Here</p>
+                <p className="text-xs text-slate-600">{t('footerTagline')}</p>
                 <div className="flex items-center gap-2 pt-1">
                   {['f', 'ig', 'X', 'in', 'yt'].map((label) => (
                     <a
@@ -228,7 +228,7 @@ export function MobileLayout({ children }: MobileLayoutProps) {
 
               {/* Col 4: Get in touch */}
               <div className="space-y-3">
-                <p className="text-sm font-semibold text-slate-900">Get in touch!</p>
+                <p className="text-sm font-semibold text-slate-900">{t('getInTouch')}</p>
                 <a
                   href="tel:+914400000000"
                   className="flex items-center gap-2 text-xs text-slate-700 hover:text-sky-600 transition"
@@ -260,19 +260,19 @@ export function MobileLayout({ children }: MobileLayoutProps) {
           className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(0,0,0,0.05)]"
         >
           <div className="grid grid-cols-5 h-16">
-            {visibleMobileNav.map(({ to, label, icon: Icon }) => (
+            {visibleMobileNav.map(({ to, key, icon: Icon }) => (
               <NavLink
                 key={to}
                 to={to}
                 end={to === '/'}
                 className={({ isActive }) =>
-                  `flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition ${
+                  `flex flex-col items-center justify-center gap-1 text-[10px] font-medium transition ${
                     isActive ? 'text-brand-600' : 'text-slate-500 hover:text-slate-800'
                   }`
                 }
               >
                 <Icon className="w-5 h-5" />
-                <span>{label}</span>
+                <span className="truncate max-w-[64px]">{t(key)}</span>
               </NavLink>
             ))}
           </div>

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Building2, Hotel, Car, FileCheck2, CheckCircle2, HeartHandshake, Pill, PlaneTakeoff } from 'lucide-react';
 import { apiFetch } from '../lib/api';
+import { useI18n } from '../lib/i18n';
 
 interface HospitalItem {
   hospital_id: string;
@@ -13,6 +14,7 @@ interface HospitalItem {
 type ActiveServiceForm = null | 'stay' | 'pickup' | 'flight' | 'visa' | 'nursing' | 'pharmacy';
 
 export function ServicesPage() {
+  const { t } = useI18n();
   const [hospitals, setHospitals] = useState<HospitalItem[]>([]);
   const [cityFilter, setCityFilter] = useState('');
   const [activeForm, setActiveForm] = useState<ActiveServiceForm>(null);
@@ -104,7 +106,7 @@ export function ServicesPage() {
 
       <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4 shadow-xs">
         <div>
-          <h1 className="text-base font-bold text-slate-900">Coordinated Travel, Stay &amp; Care Services</h1>
+          <h1 className="text-base font-bold text-slate-900">{t('coordinatedServices')}</h1>
           <p className="text-xs text-slate-500 mt-0.5">
             Select a service below to submit a coordinated request to verified partners.
           </p>

@@ -13,6 +13,26 @@ export interface FeatureRelease {
 
 export const DEVELOPED_FEATURES: FeatureRelease[] = [
   {
+    version: 'v0.10',
+    date: '28 Dec 2026',
+    title: 'Site-Wide Multilingual i18n (EN / AR / HI / TA / TE) & RTL Support',
+    summary: 'Full 5-language translation dictionary across Home, Hospitals, Doctors, Blogs, Services, Layout, and Footer with persisted language preference and automatic Arabic RTL layout.',
+    items: [
+      {
+        area: 'Frontend',
+        name: 'Site-Wide i18n & RTL Direction',
+        details: 'Expanded i18n.tsx with persisted localStorage preference, automatic dir="rtl" for Arabic, and translated headings, CTAs, filters, and navigation across the site.',
+        routeOrFile: 'client/src/lib/i18n.tsx',
+      },
+      {
+        area: 'DevOps',
+        name: 'SPA Refresh Redirects (_redirects)',
+        details: 'Added client/public/_redirects (/* /index.html 200) so hard-refreshing any React Router route on Netlify/Bolt works without 404.',
+        routeOrFile: 'client/public/_redirects',
+      },
+    ],
+  },
+  {
     version: 'v0.9',
     date: '28 Dec 2026',
     title: 'Multi-Role Logins (Hospital, Partner, Agent, Admin) & Approval Workflow',

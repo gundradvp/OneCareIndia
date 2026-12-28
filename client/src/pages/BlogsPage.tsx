@@ -3,8 +3,10 @@ import { Link } from 'react-router-dom';
 import { Clock, ChevronRight, Search } from 'lucide-react';
 import { BLOG_POSTS } from '../data/blogsCatalog';
 import { BlogIllustration } from '../components/BlogIllustration';
+import { useI18n } from '../lib/i18n';
 
 export function BlogsPage() {
+  const { t } = useI18n();
   const [category, setCategory] = useState('');
   const [query, setQuery] = useState('');
 
@@ -22,7 +24,7 @@ export function BlogsPage() {
     <div className="space-y-6 pb-10">
       <div className="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs">
         <div>
-          <h1 className="text-xl font-bold text-sky-600">Medical Travel Guides &amp; Blogs</h1>
+          <h1 className="text-xl font-bold text-sky-600">{t('medicalTravelBlogs')}</h1>
           <p className="text-xs text-slate-500 mt-0.5">
             Practical, reliable information for patients travelling to India for treatment.
           </p>
@@ -35,7 +37,7 @@ export function BlogsPage() {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search articles..."
+              placeholder={t('searchArticles')}
               className="rounded-lg border border-sky-400 pl-8 pr-3 py-1.5 text-xs"
             />
           </div>
@@ -44,7 +46,7 @@ export function BlogsPage() {
             onChange={(e) => setCategory(e.target.value)}
             className="rounded-lg border border-sky-400 px-3 py-1.5 text-xs bg-white"
           >
-            <option value="">All Topics</option>
+            <option value="">{t('allTopics')}</option>
             {categories.map((c) => (
               <option key={c} value={c}>{c}</option>
             ))}
@@ -78,7 +80,7 @@ export function BlogsPage() {
                 to={`/blogs/${post.slug}`}
                 className="inline-flex items-center gap-1 text-xs font-semibold text-sky-600 hover:underline"
               >
-                Read More <ChevronRight className="w-3.5 h-3.5" />
+                {t('readMore')} <ChevronRight className="w-3.5 h-3.5" />
               </Link>
             </div>
           </article>
