@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavLink, Link, useLocation } from 'react-router-dom';
+import { NavLink, Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Home,
   Route,
@@ -14,7 +14,7 @@ import {
   Mail,
   FileCode2,
 } from 'lucide-react';
-import { useAuth } from '../lib/AuthContext';
+import { useAuth, getDefaultRouteForRole } from '../lib/AuthContext';
 import { LANGUAGES, useI18n, type LangCode } from '../lib/i18n';
 
 interface MobileLayoutProps {
@@ -51,8 +51,9 @@ const DESKTOP_NAV_ITEMS = [
 
 export function MobileLayout({ children }: MobileLayoutProps) {
   const location = useLocation();
+  const navigate = useNavigate();
   const isOps = location.pathname.startsWith('/ops');
-  const { session, profile, isStaff, isPartner, isAgent, isConfigured, signOut } = useAuth();
+  const { session, profile, roles, activeRole, setActiveRole, isStaff, isPartner, isAgent, isConfigured, signOut } = useAuth();
   const { lang, setLang, t } = useI18n();
   const isAuthenticated = !isConfigured || Boolean(session);
   const visibleDesktopNav = DESKTOP_NAV_ITEMS.filter((item) => !item.authOnly || isAuthenticated);
@@ -71,7 +72,7 @@ export function MobileLayout({ children }: MobileLayoutProps) {
               <p className="text-sm font-semibold text-slate-900 leading-tight">OneCare India (Sandhya)</p>
               <p className="text-[11px] text-slate-500 leading-tight">
                 {profile
-                  ? `${profile.full_name} (${profile.roles[0] ?? 'patient'})`
+                  ? `${profile.full_name} (${activeRole})`
                   : isOps
                   ? t('opsPortal')
                   : t('appSubtitle')}
@@ -100,6 +101,26 @@ export function MobileLayout({ children }: MobileLayoutProps) {
           </nav>
 
           <div className="flex items-center gap-2 shrink-0">
+            {session && roles.length > 1 && (
+              <select
+                aria-label="Switch Active Role"
+                value={activeRole}
+                onChange={(e) => {
+                  const nextRole = e.target.value;
+                  setActiveRole(nextRole);
+                  navigate(getDefaultRouteForRole(nextRole));
+                }}
+                className="rounded-full border border-brand-300 bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-800"
+                title="Switch between your assigned roles"
+              >
+                {roles.map((r) => (
+                  <option key={r} value={r}>
+                    Role: {r}
+                  </option>
+                ))}
+              </select>
+            )}
+
             <select
               aria-label="Language"
               value={lang}

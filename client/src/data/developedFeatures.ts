@@ -13,6 +13,32 @@ export interface FeatureRelease {
 
 export const DEVELOPED_FEATURES: FeatureRelease[] = [
   {
+    version: 'v0.15',
+    date: '29 Dec 2026',
+    title: 'Ubiquitous Login, Multi-Role Support & Admin User/Role Management',
+    summary: 'Single unified login screen for all users, automatic role-based routing, multi-role header switcher, and Admin Users & Roles management.',
+    items: [
+      {
+        area: 'Database',
+        name: 'Admin User & Multi-Role RPCs',
+        details: 'Added admin_list_users_with_roles, admin_set_user_roles (multi-role assignment), and admin_set_user_status RPCs with audit logging.',
+        routeOrFile: 'supabase/migrations/009_admin_user_role_management.sql',
+      },
+      {
+        area: 'Frontend',
+        name: 'Ubiquitous Login & Role Switcher',
+        details: 'Single unified Sign In on /login with automatic role-based landing and a header Role Switcher when a user holds multiple roles.',
+        routeOrFile: '/login',
+      },
+      {
+        area: 'Frontend',
+        name: 'Admin Login & Role Management Screen',
+        details: 'Searchable user table in /ops -> Users & Roles to assign multiple roles across all 16 SRS roles and activate/suspend accounts.',
+        routeOrFile: 'client/src/components/UserRoleManagementPanel.tsx',
+      },
+    ],
+  },
+  {
     version: 'v0.14',
     date: '29 Dec 2026',
     title: 'Diagnostic Lab Partners & Licensed Pharmacy Partners Management',

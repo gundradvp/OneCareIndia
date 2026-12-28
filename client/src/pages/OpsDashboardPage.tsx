@@ -7,6 +7,7 @@ import { HospitalManagementPanel } from '../components/HospitalManagementPanel';
 import { PartnerAgentManagementPanel, type PartnerApplicationRow } from '../components/PartnerAgentManagementPanel';
 import { ReportsAnalyticsPanel } from '../components/ReportsAnalyticsPanel';
 import { AuditLogPanel } from '../components/AuditLogPanel';
+import { UserRoleManagementPanel } from '../components/UserRoleManagementPanel';
 
 interface OpsCaseRow {
   case_id: string;
@@ -28,7 +29,7 @@ interface CaseDetail extends OpsCaseRow {
 
 export function OpsDashboardPage() {
   const { session } = useAuth();
-  const [opsTab, setOpsTab] = useState<'cases' | 'approvals' | 'hospitals' | 'reports' | 'audit'>('cases');
+  const [opsTab, setOpsTab] = useState<'cases' | 'approvals' | 'hospitals' | 'users' | 'reports' | 'audit'>('cases');
   const [applications, setApplications] = useState<PartnerApplicationRow[]>([]);
   const [cases, setCases] = useState<OpsCaseRow[]>([]);
   const [selectedCase, setSelectedCase] = useState<CaseDetail | null>(null);
@@ -274,6 +275,15 @@ export function OpsDashboardPage() {
           </button>
           <button
             type="button"
+            onClick={() => setOpsTab('users')}
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition ${
+              opsTab === 'users' ? 'bg-brand-600 text-white border-brand-600' : 'bg-white text-slate-700 border-slate-200'
+            }`}
+          >
+            Users &amp; Roles
+          </button>
+          <button
+            type="button"
             onClick={() => setOpsTab('reports')}
             className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition ${
               opsTab === 'reports' ? 'bg-brand-600 text-white border-brand-600' : 'bg-white text-slate-700 border-slate-200'
@@ -327,6 +337,8 @@ export function OpsDashboardPage() {
 
       {opsTab === 'hospitals' ? (
         <HospitalManagementPanel />
+      ) : opsTab === 'users' ? (
+        <UserRoleManagementPanel />
       ) : opsTab === 'reports' ? (
         <ReportsAnalyticsPanel cases={cases} />
       ) : opsTab === 'audit' ? (

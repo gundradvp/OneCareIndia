@@ -19,9 +19,48 @@ export type PartnerOrAgentRole =
   | 'interpreter'
   | 'referral_agent';
 
+const STAFF_ROLES = new Set([
+  'patient_coordinator',
+  'medical_coordinator',
+  'finance_user',
+  'support_user',
+  'city_ops_manager',
+  'super_admin',
+]);
+
+const PARTNER_ROLES = new Set([
+  'hospital_admin',
+  'doctor',
+  'accommodation_partner',
+  'transport_partner',
+  'homecare_provider',
+  'pharmacy_partner',
+  'interpreter',
+]);
+
+export function getDefaultRouteForRole(role: string): string {
+  if (STAFF_ROLES.has(role)) return '/ops';
+  if (role === 'referral_agent') return '/agent';
+  if (PARTNER_ROLES.has(role)) return '/partner';
+  return '/';
+}
+
+export function pickPrimaryRole(roles: string[]): string {
+  if (roles.includes('super_admin')) return 'super_admin';
+  const staff = roles.find((r) => STAFF_ROLES.has(r));
+  if (staff) return staff;
+  if (roles.includes('referral_agent')) return 'referral_agent';
+  const partner = roles.find((r) => PARTNER_ROLES.has(r));
+  if (partner) return partner;
+  return roles[0] ?? 'patient';
+}
+
 interface AuthState {
   session: Session | null;
   profile: OneCareProfile | null;
+  roles: string[];
+  activeRole: string;
+  setActiveRole: (role: string) => void;
   loading: boolean;
   isConfigured: boolean;
   isStaff: boolean;
@@ -52,40 +91,30 @@ interface AuthState {
 
 const AuthContext = createContext<AuthState | null>(null);
 
-const STAFF_ROLES = new Set([
-  'patient_coordinator',
-  'medical_coordinator',
-  'finance_user',
-  'support_user',
-  'city_ops_manager',
-  'super_admin',
-]);
-
-const PARTNER_ROLES = new Set([
-  'hospital_admin',
-  'doctor',
-  'accommodation_partner',
-  'transport_partner',
-  'homecare_provider',
-  'pharmacy_partner',
-  'interpreter',
-]);
-
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<OneCareProfile | null>(null);
+  const [activeRole, setActiveRoleState] = useState<string>('patient');
   const [loading, setLoading] = useState<boolean>(isSupabaseClientConfigured);
 
   const loadProfile = useCallback(async (activeSession: Session | null) => {
     if (!supabase || !activeSession) {
       setProfile(null);
+      setActiveRoleState('patient');
       setLoading(false);
       return;
     }
 
     const { data, error } = await supabase.rpc('get_my_onecare_profile');
     if (!error && data && data.user_id) {
-      setProfile(data as OneCareProfile);
+      const prof = data as OneCareProfile;
+      setProfile(prof);
+      const savedRole = window.localStorage.getItem('onecare_active_role');
+      if (savedRole && prof.roles.includes(savedRole)) {
+        setActiveRoleState(savedRole);
+      } else {
+        setActiveRoleState(pickPrimaryRole(prof.roles));
+      }
     } else {
       setProfile(null);
     }
@@ -108,6 +137,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => listener.subscription.unsubscribe();
   }, [loadProfile]);
 
+  function setActiveRole(role: string) {
+    setActiveRoleState(role);
+    window.localStorage.setItem('onecare_active_role', role);
+  }
+
   async function signInWithPassword(email: string, password: string): Promise<{ roles: string[] }> {
     if (!supabase) throw new Error('Supabase is not configured');
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
@@ -115,11 +149,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     const { data: prof, error: profErr } = await supabase.rpc('get_my_onecare_profile');
     if (!profErr && prof?.user_id && Array.isArray(prof.roles) && prof.roles.length > 0) {
-      setProfile(prof as OneCareProfile);
-      return { roles: prof.roles as string[] };
+      const typedProf = prof as OneCareProfile;
+      setProfile(typedProf);
+      setActiveRole(pickPrimaryRole(typedProf.roles));
+      return { roles: typedProf.roles };
     }
 
-    // Check if user has a pending partner/agent application
     const { data: pendingApp } = await supabase
       .from('partner_applications')
       .select('status, requested_role')
@@ -129,7 +164,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (pendingApp) {
       await supabase.auth.signOut();
       if (pendingApp.status === 'pending') {
-        throw new Error(`Your ${pendingApp.requested_role.replace('_', ' ')} application is pending Admin approval.`);
+        throw new Error(`Your ${pendingApp.requested_role.replace(/_/g, ' ')} application is pending Admin approval.`);
       }
       if (pendingApp.status === 'rejected') {
         throw new Error('Your partner/agent application was not approved. Contact support.');
@@ -250,6 +285,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!supabase) return;
     await supabase.auth.signOut();
     setProfile(null);
+    window.localStorage.removeItem('onecare_active_role');
   }
 
   const roles = profile?.roles ?? [];
@@ -263,6 +299,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       value={{
         session,
         profile,
+        roles,
+        activeRole,
+        setActiveRole,
         loading,
         isConfigured: isSupabaseClientConfigured,
         isStaff,
