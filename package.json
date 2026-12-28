@@ -1,0 +1,17 @@
+{
+  "name": "onecare-india",
+  "version": "0.1.0",
+  "private": true,
+  "description": "OneCare India — Integrated Medical Tourism & Patient Care Management Platform",
+  "scripts": {
+    "dev": "concurrently -n CLIENT,SERVER -c cyan,green \"npm --prefix client run dev\" \"npm --prefix server run dev\"",
+    "dev:client": "npm --prefix client run dev",
+    "dev:server": "npm --prefix server run dev",
+    "build": "npm --prefix client run build && npm --prefix server run build",
+    "typecheck": "npm --prefix client run typecheck && npm --prefix server run typecheck",
+    "install:all": "npm install && npm --prefix client install && npm --prefix server install"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}
