@@ -13,6 +13,26 @@ export interface FeatureRelease {
 
 export const DEVELOPED_FEATURES: FeatureRelease[] = [
   {
+    version: 'v0.14',
+    date: '29 Dec 2026',
+    title: 'Diagnostic Lab Partners & Licensed Pharmacy Partners Management',
+    summary: 'Onboarding and directory management for NABL/CAP diagnostic labs and licensed 24x7 pharmacy partners.',
+    items: [
+      {
+        area: 'Database',
+        name: 'Lab & Pharmacy Partners Schema',
+        details: 'Added onecare.lab_partners (home sample collection, test categories, NABL/CAP) and extended onecare.pharmacy_partners (drug licence, 24x7 delivery) with RLS.',
+        routeOrFile: 'supabase/migrations/008_lab_pharmacy_partners.sql',
+      },
+      {
+        area: 'Frontend',
+        name: 'Lab & Pharmacy Tabs in Admin Partner Panel',
+        details: 'Onboard and manage Lab Partners and Pharmacy Partners inside /ops -> Partners & Agents.',
+        routeOrFile: 'client/src/components/PartnerAgentManagementPanel.tsx',
+      },
+    ],
+  },
+  {
     version: 'v0.13',
     date: '29 Dec 2026',
     title: 'Operational Reports & SLAs, Audit Trail Viewer, Feedback & Case Closure Guard',

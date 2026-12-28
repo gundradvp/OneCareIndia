@@ -23,6 +23,7 @@ const filesToSync = [
   'supabase/migrations/005_multi_role_portals.sql',
   'supabase/migrations/006_hospital_management_details.sql',
   'supabase/migrations/007_agent_partner_management.sql',
+  'supabase/migrations/008_lab_pharmacy_partners.sql',
   'supabase/seed.sql',
   'server/package.json',
   'server/tsconfig.json',

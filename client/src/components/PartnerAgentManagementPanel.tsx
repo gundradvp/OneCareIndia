@@ -11,6 +11,8 @@ import {
   Phone,
   Mail,
   ExternalLink,
+  FlaskConical,
+  Pill,
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 
@@ -63,9 +65,36 @@ interface TransportRecord {
   verification_status: 'pending' | 'verified' | 'suspended';
 }
 
+interface LabRecord {
+  lab_id: string;
+  name: string;
+  city_name: string;
+  address: string;
+  contact_phone: string;
+  contact_email: string;
+  accreditations: string[];
+  home_sample_collection: boolean;
+  test_categories: string[];
+  verification_status: 'pending' | 'verified' | 'suspended';
+}
+
+interface PharmacyRecord {
+  pharmacy_id: string;
+  name: string;
+  city_name: string;
+  address: string;
+  contact_phone: string;
+  contact_email: string;
+  licence_details: string;
+  home_delivery: boolean;
+  operating_hours: string;
+  verification_status: 'pending' | 'verified' | 'suspended';
+}
+
 const CITIES = ['Chennai', 'Hyderabad', 'Bengaluru', 'Delhi', 'Mumbai'];
 const ACCESSIBILITY_OPTIONS = ['Wheelchair Elevator', 'Ground-Floor Suite', 'Grab Bars', 'Oxygen Support', 'Kitchenette'];
 const VEHICLE_OPTIONS = ['Sedan', 'SUV', 'Wheelchair Van', 'Ambulance'];
+const LAB_TEST_OPTIONS = ['Blood & Pathology', 'Radiology & MRI', 'Cardiac Echo/ECG', 'Pre-Op Screening', 'Biopsy & Histopathology'];
 
 export function PartnerAgentManagementPanel({
   applications,
@@ -74,7 +103,7 @@ export function PartnerAgentManagementPanel({
   applications: PartnerApplicationRow[];
   onReviewApplication: (appId: string, decision: 'approved' | 'rejected') => Promise<void>;
 }) {
-  const [subTab, setSubTab] = useState<'approvals' | 'agents' | 'stays' | 'transport'>('approvals');
+  const [subTab, setSubTab] = useState<'approvals' | 'agents' | 'stays' | 'transport' | 'labs' | 'pharmacies'>('approvals');
   const [msg, setMsg] = useState<string | null>(null);
 
   const [agents, setAgents] = useState<AgentRecord[]>([
@@ -122,8 +151,38 @@ export function PartnerAgentManagementPanel({
     },
   ]);
 
+  const [labs, setLabs] = useState<LabRecord[]>([
+    {
+      lab_id: 'lab-1',
+      name: 'Apollo Diagnostics Greams Road',
+      city_name: 'Chennai',
+      address: 'Greams Lane, Chennai',
+      contact_phone: '+91-44-28290011',
+      contact_email: 'labs@apollodiag.example',
+      accreditations: ['NABL', 'CAP'],
+      home_sample_collection: true,
+      test_categories: ['Blood & Pathology', 'Radiology & MRI', 'Pre-Op Screening'],
+      verification_status: 'verified',
+    },
+  ]);
+
+  const [pharmacies, setPharmacies] = useState<PharmacyRecord[]>([
+    {
+      pharmacy_id: 'ph-1',
+      name: 'MedPlus 24x7 Hospital Pharmacy',
+      city_name: 'Chennai',
+      address: 'Thousand Lights, Chennai',
+      contact_phone: '+91-44-28295566',
+      contact_email: 'rx@medplus.example',
+      licence_details: 'TN-DL-20B-44821',
+      home_delivery: true,
+      operating_hours: '24x7',
+      verification_status: 'verified',
+    },
+  ]);
+
   // Modal state
-  const [modalKind, setModalKind] = useState<null | 'agent' | 'stay' | 'transport'>(null);
+  const [modalKind, setModalKind] = useState<null | 'agent' | 'stay' | 'transport' | 'lab' | 'pharmacy'>(null);
   const [agentForm, setAgentForm] = useState<Omit<AgentRecord, 'agent_id'>>({
     agency_name: '',
     contact_name: '',
@@ -155,6 +214,28 @@ export function PartnerAgentManagementPanel({
     contact_email: '',
     vehicle_types: ['Sedan', 'SUV'],
     airport_coverage: '',
+    verification_status: 'verified',
+  });
+  const [labForm, setLabForm] = useState<Omit<LabRecord, 'lab_id'>>({
+    name: '',
+    city_name: 'Chennai',
+    address: '',
+    contact_phone: '',
+    contact_email: '',
+    accreditations: ['NABL'],
+    home_sample_collection: true,
+    test_categories: ['Blood & Pathology', 'Pre-Op Screening'],
+    verification_status: 'verified',
+  });
+  const [pharmForm, setPharmForm] = useState<Omit<PharmacyRecord, 'pharmacy_id'>>({
+    name: '',
+    city_name: 'Chennai',
+    address: '',
+    contact_phone: '',
+    contact_email: '',
+    licence_details: '',
+    home_delivery: true,
+    operating_hours: '24x7',
     verification_status: 'verified',
   });
 
@@ -205,6 +286,48 @@ export function PartnerAgentManagementPanel({
               vehicle_types: (r.vehicle_types as string[]) ?? ['Sedan'],
               airport_coverage: String(r.airport_coverage ?? ''),
               verification_status: (r.verification_status as TransportRecord['verification_status']) ?? 'verified',
+            }))
+          );
+        }
+      });
+    supabase
+      .from('lab_partners')
+      .select('*, cities(name)')
+      .then(({ data }) => {
+        if (data && data.length > 0) {
+          setLabs(
+            data.map((r: Record<string, unknown>) => ({
+              lab_id: String(r.lab_id),
+              name: String(r.name ?? ''),
+              city_name: (r.cities as { name?: string } | null)?.name ?? 'Chennai',
+              address: String(r.address ?? ''),
+              contact_phone: String(r.contact_phone ?? ''),
+              contact_email: String(r.contact_email ?? ''),
+              accreditations: (r.accreditations as string[]) ?? ['NABL'],
+              home_sample_collection: Boolean(r.home_sample_collection),
+              test_categories: (r.test_categories as string[]) ?? [],
+              verification_status: (r.verification_status as LabRecord['verification_status']) ?? 'verified',
+            }))
+          );
+        }
+      });
+    supabase
+      .from('pharmacy_partners')
+      .select('*, cities(name)')
+      .then(({ data }) => {
+        if (data && data.length > 0) {
+          setPharmacies(
+            data.map((r: Record<string, unknown>) => ({
+              pharmacy_id: String(r.pharmacy_id),
+              name: String(r.name ?? ''),
+              city_name: (r.cities as { name?: string } | null)?.name ?? 'Chennai',
+              address: String(r.address ?? ''),
+              contact_phone: String(r.contact_phone ?? ''),
+              contact_email: String(r.contact_email ?? ''),
+              licence_details: String(r.licence_details ?? ''),
+              home_delivery: Boolean(r.home_delivery),
+              operating_hours: String(r.operating_hours ?? '24x7'),
+              verification_status: (r.verification_status as PharmacyRecord['verification_status']) ?? 'verified',
             }))
           );
         }
@@ -305,6 +428,72 @@ export function PartnerAgentManagementPanel({
     setMsg(`Transport Partner "${transForm.name}" onboarded!`);
   }
 
+  async function saveLab(e: React.FormEvent) {
+    e.preventDefault();
+    if (supabase) {
+      const { data: cityRow } = await supabase.from('cities').select('city_id').ilike('name', labForm.city_name).maybeSingle();
+      if (cityRow) {
+        const { data, error } = await supabase
+          .from('lab_partners')
+          .insert({
+            name: labForm.name,
+            city_id: cityRow.city_id,
+            address: labForm.address,
+            contact_phone: labForm.contact_phone,
+            contact_email: labForm.contact_email,
+            accreditations: labForm.accreditations,
+            home_sample_collection: labForm.home_sample_collection,
+            test_categories: labForm.test_categories,
+            verification_status: labForm.verification_status,
+          })
+          .select('lab_id')
+          .single();
+        if (!error && data) {
+          setLabs((prev) => [{ ...labForm, lab_id: data.lab_id }, ...prev]);
+          setModalKind(null);
+          setMsg(`Lab Partner "${labForm.name}" onboarded!`);
+          return;
+        }
+      }
+    }
+    setLabs((prev) => [{ ...labForm, lab_id: `lab-${Date.now()}` }, ...prev]);
+    setModalKind(null);
+    setMsg(`Lab Partner "${labForm.name}" onboarded!`);
+  }
+
+  async function savePharmacy(e: React.FormEvent) {
+    e.preventDefault();
+    if (supabase) {
+      const { data: cityRow } = await supabase.from('cities').select('city_id').ilike('name', pharmForm.city_name).maybeSingle();
+      if (cityRow) {
+        const { data, error } = await supabase
+          .from('pharmacy_partners')
+          .insert({
+            name: pharmForm.name,
+            city_id: cityRow.city_id,
+            address: pharmForm.address,
+            contact_phone: pharmForm.contact_phone,
+            contact_email: pharmForm.contact_email,
+            licence_details: pharmForm.licence_details,
+            home_delivery: pharmForm.home_delivery,
+            operating_hours: pharmForm.operating_hours,
+            verification_status: pharmForm.verification_status,
+          })
+          .select('pharmacy_id')
+          .single();
+        if (!error && data) {
+          setPharmacies((prev) => [{ ...pharmForm, pharmacy_id: data.pharmacy_id }, ...prev]);
+          setModalKind(null);
+          setMsg(`Pharmacy Partner "${pharmForm.name}" onboarded!`);
+          return;
+        }
+      }
+    }
+    setPharmacies((prev) => [{ ...pharmForm, pharmacy_id: `ph-${Date.now()}` }, ...prev]);
+    setModalKind(null);
+    setMsg(`Pharmacy Partner "${pharmForm.name}" onboarded!`);
+  }
+
   return (
     <div className="space-y-5">
       {/* Sub-Tabs */}
@@ -348,18 +537,59 @@ export function PartnerAgentManagementPanel({
             }`}
           >
             <Car className="w-4 h-4" />
-            Transport Partners ({transports.length})
+            Transport ({transports.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setSubTab('labs')}
+            className={`px-3 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 border transition ${
+              subTab === 'labs' ? 'bg-sky-500 text-white border-sky-500' : 'bg-slate-50 text-slate-700 border-slate-200'
+            }`}
+          >
+            <FlaskConical className="w-4 h-4" />
+            Lab Partners ({labs.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setSubTab('pharmacies')}
+            className={`px-3 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 border transition ${
+              subTab === 'pharmacies' ? 'bg-sky-500 text-white border-sky-500' : 'bg-slate-50 text-slate-700 border-slate-200'
+            }`}
+          >
+            <Pill className="w-4 h-4" />
+            Pharmacy Partners ({pharmacies.length})
           </button>
         </div>
 
         {subTab !== 'approvals' && (
           <button
             type="button"
-            onClick={() => setModalKind(subTab === 'agents' ? 'agent' : subTab === 'stays' ? 'stay' : 'transport')}
+            onClick={() =>
+              setModalKind(
+                subTab === 'agents'
+                  ? 'agent'
+                  : subTab === 'stays'
+                  ? 'stay'
+                  : subTab === 'transport'
+                  ? 'transport'
+                  : subTab === 'labs'
+                  ? 'lab'
+                  : 'pharmacy'
+              )
+            }
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-semibold hover:bg-brand-700 shrink-0"
           >
             <Plus className="w-4 h-4" />
-            Onboard {subTab === 'agents' ? 'Agent' : subTab === 'stays' ? 'Stay Partner' : 'Transport Partner'}
+            Onboard{' '}
+            {subTab === 'agents'
+              ? 'Agent'
+              : subTab === 'stays'
+              ? 'Stay Partner'
+              : subTab === 'transport'
+              ? 'Transport Partner'
+              : subTab === 'labs'
+              ? 'Lab Partner'
+              : 'Pharmacy Partner'}
           </button>
         )}
       </div>
@@ -530,13 +760,76 @@ export function PartnerAgentManagementPanel({
         </div>
       )}
 
+      {/* 5. Lab Partners */}
+      {subTab === 'labs' && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {labs.map((l) => (
+            <div key={l.lab_id} className="bg-white rounded-2xl border border-slate-200 p-4 space-y-2 shadow-xs">
+              <div className="flex items-start justify-between">
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900">{l.name}</h3>
+                  <p className="text-xs text-slate-500">{l.city_name} • {l.address}</p>
+                </div>
+                <div className="flex gap-1">
+                  {l.accreditations.map((a) => (
+                    <span key={a} className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">{a}</span>
+                  ))}
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-1">
+                {l.test_categories.map((tc) => (
+                  <span key={tc} className="text-[10px] px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 font-medium">{tc}</span>
+                ))}
+              </div>
+              <div className="flex items-center justify-between pt-1 text-xs text-slate-600">
+                <span>{l.home_sample_collection ? 'Home Sample Collection Available' : 'Walk-in Lab'}</span>
+                {l.contact_phone && <span className="inline-flex items-center gap-1"><Phone className="w-3 h-3" />{l.contact_phone}</span>}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* 6. Pharmacy Partners */}
+      {subTab === 'pharmacies' && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {pharmacies.map((p) => (
+            <div key={p.pharmacy_id} className="bg-white rounded-2xl border border-slate-200 p-4 space-y-2 shadow-xs">
+              <div className="flex items-start justify-between">
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900">{p.name}</h3>
+                  <p className="text-xs text-slate-500">{p.city_name} • {p.address}</p>
+                </div>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 uppercase">
+                  {p.operating_hours}
+                </span>
+              </div>
+              <p className="text-xs text-slate-600">Licence: {p.licence_details || 'Verified'}</p>
+              <div className="flex items-center justify-between pt-1 text-xs text-slate-600">
+                <span>{p.home_delivery ? 'Hotel/Home Rx Delivery' : 'Counter Pickup'}</span>
+                {p.contact_phone && <span className="inline-flex items-center gap-1"><Phone className="w-3 h-3" />{p.contact_phone}</span>}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
       {/* Onboarding Modals */}
       {modalKind && (
         <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
           <div className="w-full max-w-lg bg-white rounded-2xl shadow-2xl overflow-hidden">
             <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
               <h3 className="text-sm font-bold text-slate-900">
-                Onboard {modalKind === 'agent' ? 'Referral Agent' : modalKind === 'stay' ? 'Accommodation Partner' : 'Transport Partner'}
+                Onboard{' '}
+                {modalKind === 'agent'
+                  ? 'Referral Agent'
+                  : modalKind === 'stay'
+                  ? 'Accommodation Partner'
+                  : modalKind === 'transport'
+                  ? 'Transport Partner'
+                  : modalKind === 'lab'
+                  ? 'Diagnostic Lab Partner'
+                  : 'Pharmacy Partner'}
               </h3>
               <button type="button" onClick={() => setModalKind(null)} className="p-1 rounded-lg hover:bg-slate-100">
                 <X className="w-4 h-4" />
@@ -636,6 +929,68 @@ export function PartnerAgentManagementPanel({
                   })}
                 </div>
                 <button type="submit" className="w-full py-2.5 rounded-xl bg-brand-600 text-white font-semibold hover:bg-brand-700">Save Transport Partner</button>
+              </form>
+            )}
+
+            {modalKind === 'lab' && (
+              <form onSubmit={saveLab} className="p-5 space-y-3 text-xs">
+                <input required placeholder="Diagnostic Lab Name *" value={labForm.name} onChange={(e) => setLabForm({ ...labForm, name: e.target.value })} className="w-full rounded-xl border border-slate-300 px-3 py-2" />
+                <div className="grid grid-cols-2 gap-2">
+                  <select value={labForm.city_name} onChange={(e) => setLabForm({ ...labForm, city_name: e.target.value })} className="rounded-xl border border-slate-300 px-3 py-2 bg-white">
+                    {CITIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                  </select>
+                  <input type="tel" placeholder="Phone" value={labForm.contact_phone} onChange={(e) => setLabForm({ ...labForm, contact_phone: e.target.value })} className="rounded-xl border border-slate-300 px-3 py-2" />
+                </div>
+                <input required placeholder="Lab Address *" value={labForm.address} onChange={(e) => setLabForm({ ...labForm, address: e.target.value })} className="w-full rounded-xl border border-slate-300 px-3 py-2" />
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" checked={labForm.home_sample_collection} onChange={(e) => setLabForm({ ...labForm, home_sample_collection: e.target.checked })} />
+                  <span>Home / Hotel Sample Collection Available</span>
+                </label>
+                <div className="flex flex-wrap gap-1.5">
+                  {LAB_TEST_OPTIONS.map((opt) => {
+                    const active = labForm.test_categories.includes(opt);
+                    return (
+                      <button
+                        key={opt}
+                        type="button"
+                        onClick={() =>
+                          setLabForm({
+                            ...labForm,
+                            test_categories: active
+                              ? labForm.test_categories.filter((x) => x !== opt)
+                              : [...labForm.test_categories, opt],
+                          })
+                        }
+                        className={`px-2 py-1 rounded-full border ${active ? 'bg-sky-600 text-white border-sky-600' : 'bg-slate-50 text-slate-600 border-slate-200'}`}
+                      >
+                        {opt}
+                      </button>
+                    );
+                  })}
+                </div>
+                <button type="submit" className="w-full py-2.5 rounded-xl bg-brand-600 text-white font-semibold hover:bg-brand-700">Save Lab Partner</button>
+              </form>
+            )}
+
+            {modalKind === 'pharmacy' && (
+              <form onSubmit={savePharmacy} className="p-5 space-y-3 text-xs">
+                <input required placeholder="Pharmacy Name *" value={pharmForm.name} onChange={(e) => setPharmForm({ ...pharmForm, name: e.target.value })} className="w-full rounded-xl border border-slate-300 px-3 py-2" />
+                <div className="grid grid-cols-2 gap-2">
+                  <select value={pharmForm.city_name} onChange={(e) => setPharmForm({ ...pharmForm, city_name: e.target.value })} className="rounded-xl border border-slate-300 px-3 py-2 bg-white">
+                    {CITIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                  </select>
+                  <input type="tel" placeholder="Phone" value={pharmForm.contact_phone} onChange={(e) => setPharmForm({ ...pharmForm, contact_phone: e.target.value })} className="rounded-xl border border-slate-300 px-3 py-2" />
+                </div>
+                <input required placeholder="Pharmacy Address *" value={pharmForm.address} onChange={(e) => setPharmForm({ ...pharmForm, address: e.target.value })} className="w-full rounded-xl border border-slate-300 px-3 py-2" />
+                <div className="grid grid-cols-2 gap-2">
+                  <input required placeholder="Drug Licence Number *" value={pharmForm.licence_details} onChange={(e) => setPharmForm({ ...pharmForm, licence_details: e.target.value })} className="rounded-xl border border-slate-300 px-3 py-2" />
+                  <input placeholder="Hours (e.g. 24x7)" value={pharmForm.operating_hours} onChange={(e) => setPharmForm({ ...pharmForm, operating_hours: e.target.value })} className="rounded-xl border border-slate-300 px-3 py-2" />
+                </div>
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" checked={pharmForm.home_delivery} onChange={(e) => setPharmForm({ ...pharmForm, home_delivery: e.target.checked })} />
+                  <span>Prescription Home / Hotel Delivery Available</span>
+                </label>
+                <button type="submit" className="w-full py-2.5 rounded-xl bg-brand-600 text-white font-semibold hover:bg-brand-700">Save Pharmacy Partner</button>
               </form>
             )}
           </div>
