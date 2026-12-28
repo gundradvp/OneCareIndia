@@ -50,7 +50,7 @@ export function MobileLayout({ children }: MobileLayoutProps) {
               OC
             </div>
             <div>
-              <p className="text-sm font-semibold text-slate-900 leading-tight">OneCare India</p>
+              <p className="text-sm font-semibold text-slate-900 leading-tight">OneCare India (Sandhya)</p>
               <p className="text-[11px] text-slate-500 leading-tight">
                 {profile
                   ? `${profile.full_name} (${profile.roles[0] ?? 'patient'})`

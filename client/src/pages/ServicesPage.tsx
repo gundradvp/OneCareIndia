@@ -155,7 +155,7 @@ export function ServicesPage() {
             <p className="font-semibold text-slate-900">Medical Visa (MED) Document Checklist</p>
             <ul className="list-disc pl-4 space-y-1">
               <li>Passport valid for at least 6 months</li>
-              <li>Hospital invitation letter (coordinated by OneCare India)</li>
+              <li>Hospital invitation letter (coordinated by OneCare India (Sandhya))</li>
               <li>Recent diagnostic reports &amp; local doctor referral</li>
             </ul>
             <p className="text-[11px] text-slate-500">

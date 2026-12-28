@@ -243,7 +243,7 @@ export function HospitalsDirectoryPage() {
       <section className="rounded-2xl overflow-hidden bg-gradient-to-r from-sky-700 via-sky-600 to-teal-600 text-white p-6 md:p-10 shadow-md flex flex-col md:flex-row items-center justify-between gap-6">
         <div className="space-y-2 max-w-xl">
           <p className="text-xs font-semibold uppercase tracking-widest text-sky-100">
-            OneCare India Partner Network
+            OneCare India (Sandhya) Partner Network
           </p>
           <h1 className="text-2xl md:text-3xl font-extrabold leading-tight">
             WHERE HEALING MEETS HOSPITALITY

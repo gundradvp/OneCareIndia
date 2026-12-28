@@ -162,7 +162,7 @@ export const HOSPITALS_CATALOG: HospitalRecord[] = [
 export const TESTIMONIALS = [
   {
     id: 't1',
-    quote: 'From our first video consult to airport pickup in Chennai and discharge follow-up, OneCare India handled every detail calmly.',
+    quote: 'From our first video consult to airport pickup in Chennai and discharge follow-up, OneCare India (Sandhya) handled every detail calmly.',
     attribution: 'Patient from Oman — Apollo Hospitals Chennai',
     initials: 'FA',
   },

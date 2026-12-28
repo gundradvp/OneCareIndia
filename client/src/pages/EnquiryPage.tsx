@@ -37,7 +37,7 @@ export function EnquiryPage() {
     e.preventDefault();
     setError(null);
     if (!form.contactConsent) {
-      setError('Please provide authorization for OneCare India to contact you.');
+      setError('Please provide authorization for OneCare India (Sandhya) to contact you.');
       return;
     }
 
@@ -207,7 +207,7 @@ export function EnquiryPage() {
               className="mt-0.5 rounded border-slate-300 text-brand-600"
             />
             <span>
-              <strong>Contact Authorization (Required):</strong> I authorize OneCare India to contact me regarding this enquiry.
+              <strong>Contact Authorization (Required):</strong> I authorize OneCare India (Sandhya) to contact me regarding this enquiry.
             </span>
           </label>
           <label className="flex items-start gap-2 text-xs text-slate-700 cursor-pointer">

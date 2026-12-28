@@ -100,7 +100,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return;
       }
       await supabase.auth.signOut();
-      throw new Error('This account is not registered on OneCare India. Please sign up first.');
+      throw new Error('This account is not registered on OneCare India (Sandhya). Please sign up first.');
     }
     setProfile(prof as OneCareProfile);
   }

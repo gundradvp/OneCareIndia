@@ -55,7 +55,7 @@ export function LoginPage() {
         <div className="w-10 h-10 rounded-xl bg-brand-600 text-white font-bold flex items-center justify-center mx-auto">
           OC
         </div>
-        <h1 className="text-lg font-bold text-slate-900">OneCare India Sign In</h1>
+        <h1 className="text-lg font-bold text-slate-900">OneCare India (Sandhya) Sign In</h1>
         <p className="text-xs text-slate-500">
           Isolated <code className="bg-slate-100 px-1 rounded">onecare</code> schema authentication
         </p>
@@ -189,7 +189,7 @@ export function LoginPage() {
           className="text-xs font-medium text-brand-700 hover:underline"
         >
           {mode === 'signin'
-            ? `New to OneCare India? Create ${portal === 'admin' ? 'Admin' : 'Patient'} account`
+            ? `New to OneCare India (Sandhya)? Create ${portal === 'admin' ? 'Admin' : 'Patient'} account`
             : 'Already registered? Sign in'}
         </button>
       </div>
