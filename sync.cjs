@@ -15,6 +15,7 @@ const filesToSync = [
   '.gitignore',
   'ARCHITECTURE_AND_TECH_SPEC.md',
   'shared/types/index.ts',
+  'supabase/ONECARE_SCHEMA_BUNDLE.sql',
   'supabase/migrations/001_core_rbac_users.sql',
   'supabase/migrations/002_patients_cases_consent.sql',
   'supabase/migrations/003_providers_bookings_finance.sql',
@@ -55,6 +56,7 @@ const filesToSync = [
   'client/src/pages/DocumentsPage.tsx',
   'client/src/pages/PaymentsPage.tsx',
   'client/src/pages/OpsDashboardPage.tsx',
+  'client/src/pages/LoginPage.tsx',
 ];
 
 function fetchWithHttps(url, headers = {}) {

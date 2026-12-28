@@ -1,6 +1,7 @@
 import React from 'react';
 import { NavLink, Link, useLocation } from 'react-router-dom';
-import { Home, Route, Stethoscope, FileText, LifeBuoy, ShieldAlert, LayoutGrid } from 'lucide-react';
+import { Home, Route, Stethoscope, FileText, LifeBuoy, ShieldAlert, LayoutGrid, LogIn, LogOut } from 'lucide-react';
+import { useAuth } from '../lib/AuthContext';
 
 interface MobileLayoutProps {
   children: React.ReactNode;
@@ -17,11 +18,12 @@ const NAV_ITEMS = [
 export function MobileLayout({ children }: MobileLayoutProps) {
   const location = useLocation();
   const isOps = location.pathname.startsWith('/ops');
+  const { session, profile, isStaff, signOut } = useAuth();
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
       {/* Top Bar */}
-      <header className="sticky top-0 z-30 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between">
+      <header className="sticky top-0 z-30 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between gap-2">
         <Link to="/" className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-lg bg-brand-600 text-white font-bold flex items-center justify-center text-sm">
             OC
@@ -29,18 +31,42 @@ export function MobileLayout({ children }: MobileLayoutProps) {
           <div>
             <p className="text-sm font-semibold text-slate-900 leading-tight">OneCare India</p>
             <p className="text-[11px] text-slate-500 leading-tight">
-              {isOps ? 'Operations Portal' : 'Patient Care Companion'}
+              {profile ? `${profile.full_name} (${profile.roles[0] ?? 'patient'})` : isOps ? 'Operations Portal' : 'Patient Care Companion'}
             </p>
           </div>
         </Link>
 
-        <Link
-          to={isOps ? '/' : '/ops'}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition"
-        >
-          <LayoutGrid className="w-3.5 h-3.5" />
-          {isOps ? 'Patient App' : 'Ops Portal'}
-        </Link>
+        <div className="flex items-center gap-2">
+          {isStaff && (
+            <Link
+              to={isOps ? '/' : '/ops'}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition"
+            >
+              <LayoutGrid className="w-3.5 h-3.5" />
+              {isOps ? 'Patient App' : 'Ops Portal'}
+            </Link>
+          )}
+
+          {session ? (
+            <button
+              type="button"
+              onClick={() => signOut()}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-medium bg-red-50 text-red-700 hover:bg-red-100 transition"
+              title="Sign Out"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Sign Out</span>
+            </button>
+          ) : (
+            <Link
+              to="/login"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-brand-600 text-white hover:bg-brand-700 transition"
+            >
+              <LogIn className="w-3.5 h-3.5" />
+              Sign In
+            </Link>
+          )}
+        </div>
       </header>
 
       {/* Clinical Safety Boundary Banner (SRS Section 11.3) */}

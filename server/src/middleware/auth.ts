@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from 'express';
-import { getSupabaseAdmin } from '../config/supabase.js';
+import { getSupabaseAdmin, getSupabaseForToken } from '../config/supabase.js';
 
 export interface AuthenticatedRequest extends Request {
   user?: {
@@ -16,7 +16,6 @@ export async function verifyAuth(
 ): Promise<void> {
   const supabase = getSupabaseAdmin();
   if (!supabase) {
-    // Allow local/Bolt preview mode when Supabase keys are not yet configured
     req.user = {
       id: '00000000-0000-0000-0000-000000000001',
       email: 'demo@onecareindia.example',
@@ -45,7 +44,8 @@ export async function verifyAuth(
     return;
   }
 
-  const { data: userRoles } = await supabase
+  const scopedClient = getSupabaseForToken(token) ?? supabase;
+  const { data: userRoles } = await scopedClient
     .from('user_roles')
     .select('roles(role_name)')
     .eq('user_id', data.user.id);
@@ -58,10 +58,21 @@ export async function verifyAuth(
       })
       .filter((r): r is string => Boolean(r)) ?? [];
 
+  if (roles.length === 0) {
+    res.status(403).json({
+      success: false,
+      error: {
+        code: 'NO_ONECARE_PROFILE',
+        message: 'Account does not have an OneCare India profile. Please register on OneCare India.',
+      },
+    });
+    return;
+  }
+
   req.user = {
     id: data.user.id,
     email: data.user.email,
-    roles: roles.length > 0 ? roles : ['patient'],
+    roles,
   };
 
   next();

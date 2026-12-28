@@ -1,5 +1,5 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import { AuthProvider } from './lib/AuthContext';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider, useAuth } from './lib/AuthContext';
 import { MobileLayout } from './components/MobileLayout';
 import { PatientHomePage } from './pages/PatientHomePage';
 import { EnquiryPage } from './pages/EnquiryPage';
@@ -8,6 +8,14 @@ import { ServicesPage } from './pages/ServicesPage';
 import { DocumentsPage } from './pages/DocumentsPage';
 import { PaymentsPage } from './pages/PaymentsPage';
 import { OpsDashboardPage } from './pages/OpsDashboardPage';
+import { LoginPage } from './pages/LoginPage';
+
+function OpsRouteGuard({ children }: { children: React.ReactNode }) {
+  const { isStaff, loading } = useAuth();
+  if (loading) return <div className="p-6 text-center text-xs text-slate-500">Checking permissions...</div>;
+  if (!isStaff) return <Navigate to="/login" replace />;
+  return <>{children}</>;
+}
 
 export function App() {
   return (
@@ -16,12 +24,20 @@ export function App() {
         <MobileLayout>
           <Routes>
             <Route path="/" element={<PatientHomePage />} />
+            <Route path="/login" element={<LoginPage />} />
             <Route path="/journey" element={<JourneyPage />} />
             <Route path="/services" element={<ServicesPage />} />
             <Route path="/documents" element={<DocumentsPage />} />
             <Route path="/payments" element={<PaymentsPage />} />
             <Route path="/enquiry" element={<EnquiryPage />} />
-            <Route path="/ops" element={<OpsDashboardPage />} />
+            <Route
+              path="/ops"
+              element={
+                <OpsRouteGuard>
+                  <OpsDashboardPage />
+                </OpsRouteGuard>
+              }
+            />
           </Routes>
         </MobileLayout>
       </BrowserRouter>
