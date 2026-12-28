@@ -45,7 +45,7 @@ export const DEVELOPED_FEATURES: FeatureRelease[] = [
       {
         area: 'Frontend',
         name: 'Authenticated Route & Nav Guards',
-        details: 'My Journey, Medical Document Vault, Invoices, and Support are hidden from unauthenticated visitors and guarded by PatientRouteGuard.',
+        details: 'My Journey, Medical Document Vault, Invoices, Support, and personal case/coordinator cards on Home are hidden from unauthenticated visitors and guarded by PatientRouteGuard.',
         routeOrFile: 'client/src/App.tsx',
       },
     ],
