@@ -9,6 +9,15 @@ ALTER TABLE onecare.accommodation_partners
   ADD COLUMN IF NOT EXISTS maps_url TEXT,
   ADD COLUMN IF NOT EXISTS commission_pct NUMERIC(5, 2) DEFAULT 10.00;
 
+CREATE TABLE IF NOT EXISTS onecare.transport_partners (
+  transport_partner_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name TEXT NOT NULL,
+  city_id UUID NOT NULL REFERENCES onecare.cities(city_id),
+  contact_phone TEXT NOT NULL,
+  verification_status TEXT NOT NULL DEFAULT 'verified',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 ALTER TABLE onecare.transport_partners
   ADD COLUMN IF NOT EXISTS contact_email TEXT,
   ADD COLUMN IF NOT EXISTS vehicle_types TEXT[] DEFAULT '{Sedan,SUV,Wheelchair Van}',

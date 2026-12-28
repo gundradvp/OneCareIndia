@@ -277,6 +277,15 @@ CREATE TABLE IF NOT EXISTS onecare.accommodation_bookings (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+CREATE TABLE IF NOT EXISTS onecare.transport_partners (
+  transport_partner_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name TEXT NOT NULL,
+  city_id UUID NOT NULL REFERENCES onecare.cities(city_id),
+  contact_phone TEXT NOT NULL,
+  verification_status TEXT NOT NULL DEFAULT 'verified',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 CREATE TABLE IF NOT EXISTS onecare.transport_bookings (
   trip_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   case_id UUID NOT NULL REFERENCES onecare.patient_cases(case_id) ON DELETE CASCADE,
