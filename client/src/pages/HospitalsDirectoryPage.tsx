@@ -12,6 +12,26 @@ import {
   FileHeart,
   CheckCircle2,
   AlertCircle,
+  Leaf,
+  HeartPulse,
+  Heart,
+  Smile,
+  Sparkles,
+  Ear,
+  Activity,
+  ShieldPlus,
+  Droplets,
+  FlaskConical,
+  Sprout,
+  Droplet,
+  Brain,
+  Baby,
+  Microscope,
+  Bone,
+  HeartHandshake,
+  Wand2,
+  Hand,
+  Pill,
 } from 'lucide-react';
 import {
   HOSPITALS_CATALOG,
@@ -19,9 +39,35 @@ import {
   TESTIMONIALS,
   TREATMENTS_BY_TYPE,
   type HospitalRecord,
+  type SpecialityItem,
 } from '../data/hospitalsCatalog';
 import { supabase } from '../lib/supabase';
 import { apiFetch } from '../lib/api';
+
+const SPECIALITY_ICONS: Record<SpecialityItem['iconKey'], React.ComponentType<{ className?: string }>> = {
+  ayurveda: Leaf,
+  cardiac_surgery: HeartPulse,
+  cardiology: Heart,
+  dentistry: Smile,
+  dermatology: Sparkles,
+  ent: Ear,
+  gastro: Activity,
+  gynaec_oncology: ShieldPlus,
+  hematology: Droplets,
+  hepatology: FlaskConical,
+  internal_medicine: Stethoscope,
+  naturopathy: Sprout,
+  nephrology: Droplet,
+  neuro_surgery: Brain,
+  obgyn: Baby,
+  oncology: Microscope,
+  orthopaedics: Bone,
+  pediatrician: HeartHandshake,
+  physician: UserCheck,
+  plastic_surgery: Wand2,
+  rheumatology: Hand,
+  urology: Pill,
+};
 
 const CITIES = ['Chennai', 'Hyderabad', 'Bengaluru', 'Delhi', 'Mumbai'];
 
@@ -260,12 +306,13 @@ export function HospitalsDirectoryPage() {
         </a>
       </section>
 
-      {/* 3. Speciality Icon Grid */}
+      {/* 3. Speciality Icon Grid (22 Specialities with custom vector icons) */}
       <section className="space-y-6">
         <h2 className="text-2xl font-bold text-center text-sky-500">Speciality</h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
           {visibleSpecialities.map((spec) => {
             const active = appliedFilter.spec === spec.name;
+            const SpecIcon = SPECIALITY_ICONS[spec.iconKey];
             return (
               <button
                 key={spec.name}
@@ -279,18 +326,19 @@ export function HospitalsDirectoryPage() {
                 className="group flex flex-col items-center text-center focus:outline-none"
               >
                 <div
-                  className={`w-28 h-28 md:w-32 md:h-32 rounded-xl border flex flex-col items-center justify-center p-3 transition shadow-xs ${
+                  className={`w-28 h-28 md:w-32 md:h-32 rounded-2xl border flex flex-col items-center justify-center p-3 transition shadow-xs ${
                     active
                       ? 'border-sky-600 bg-sky-50 ring-2 ring-sky-400'
-                      : 'border-sky-400 bg-white group-hover:bg-sky-50'
+                      : 'border-sky-400 bg-white group-hover:bg-sky-50 group-hover:-translate-y-0.5'
                   }`}
                 >
-                  <div className={`w-12 h-12 rounded-full flex items-center justify-center ${spec.color}`}>
-                    <Stethoscope className="w-6 h-6" />
+                  <div className={`w-14 h-14 rounded-2xl ring-1 flex items-center justify-center ${spec.badgeClass} ${spec.ringClass}`}>
+                    <SpecIcon className="w-7 h-7 stroke-[1.75]" />
                   </div>
-                  <span className="text-[11px] font-semibold text-slate-500 mt-2">{spec.short}</span>
                 </div>
-                <span className="mt-2 text-xs md:text-sm font-medium text-slate-800">{spec.name}</span>
+                <span className="mt-2.5 text-xs md:text-sm font-medium text-slate-800 leading-snug max-w-[140px]">
+                  {spec.name}
+                </span>
               </button>
             );
           })}
@@ -302,7 +350,7 @@ export function HospitalsDirectoryPage() {
             onClick={() => setShowAllSpecialities((v) => !v)}
             className="px-6 py-2 rounded-md border border-sky-500 bg-white text-slate-800 text-xs font-semibold hover:bg-sky-50 transition"
           >
-            {showAllSpecialities ? 'Show Less' : 'View More'}
+            {showAllSpecialities ? 'Show Less' : `View All ${SPECIALITIES_LIST.length} Specialities`}
           </button>
         </div>
       </section>

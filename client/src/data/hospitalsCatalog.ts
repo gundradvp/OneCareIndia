@@ -35,17 +35,58 @@ export const TREATMENTS_BY_TYPE: Record<string, string[]> = {
   Dental: ['Full Mouth Dental Implants', 'Smile Design & Veneers'],
 };
 
-export const SPECIALITIES_LIST = [
-  { name: 'Cardiac Surgery', short: 'Heart', color: 'text-rose-600 bg-rose-50' },
-  { name: 'Cardiology', short: 'Cardio', color: 'text-red-600 bg-red-50' },
-  { name: 'Oncology', short: 'Cancer', color: 'text-purple-600 bg-purple-50' },
-  { name: 'Orthopaedics', short: 'Ortho', color: 'text-sky-600 bg-sky-50' },
-  { name: 'Neurology', short: 'Neuro', color: 'text-indigo-600 bg-indigo-50' },
-  { name: 'Organ Transplant', short: 'Transplant', color: 'text-emerald-600 bg-emerald-50' },
-  { name: 'Fertility & IVF', short: 'IVF', color: 'text-pink-600 bg-pink-50' },
-  { name: 'Gastroenterology', short: 'Gastro', color: 'text-amber-600 bg-amber-50' },
-  { name: 'Ayurveda', short: 'Ayurveda', color: 'text-lime-700 bg-lime-50' },
-  { name: 'Dentistry', short: 'Dental', color: 'text-cyan-600 bg-cyan-50' },
+export interface SpecialityItem {
+  name: string;
+  iconKey:
+    | 'ayurveda'
+    | 'cardiac_surgery'
+    | 'cardiology'
+    | 'dentistry'
+    | 'dermatology'
+    | 'ent'
+    | 'gastro'
+    | 'gynaec_oncology'
+    | 'hematology'
+    | 'hepatology'
+    | 'internal_medicine'
+    | 'naturopathy'
+    | 'nephrology'
+    | 'neuro_surgery'
+    | 'obgyn'
+    | 'oncology'
+    | 'orthopaedics'
+    | 'pediatrician'
+    | 'physician'
+    | 'plastic_surgery'
+    | 'rheumatology'
+    | 'urology';
+  badgeClass: string;
+  ringClass: string;
+}
+
+export const SPECIALITIES_LIST: SpecialityItem[] = [
+  { name: 'Ayurveda', iconKey: 'ayurveda', badgeClass: 'text-lime-700 bg-lime-50', ringClass: 'ring-lime-200' },
+  { name: 'Cardiac Surgery', iconKey: 'cardiac_surgery', badgeClass: 'text-rose-600 bg-rose-50', ringClass: 'ring-rose-200' },
+  { name: 'Cardiology', iconKey: 'cardiology', badgeClass: 'text-red-600 bg-red-50', ringClass: 'ring-red-200' },
+  { name: 'Dentistry', iconKey: 'dentistry', badgeClass: 'text-cyan-600 bg-cyan-50', ringClass: 'ring-cyan-200' },
+  { name: 'Dermatology & Cosmetology', iconKey: 'dermatology', badgeClass: 'text-fuchsia-600 bg-fuchsia-50', ringClass: 'ring-fuchsia-200' },
+  { name: 'Ear, Nose & Throat', iconKey: 'ent', badgeClass: 'text-amber-600 bg-amber-50', ringClass: 'ring-amber-200' },
+  { name: 'Gastroenterology', iconKey: 'gastro', badgeClass: 'text-orange-600 bg-orange-50', ringClass: 'ring-orange-200' },
+  { name: 'Gynaec Oncology', iconKey: 'gynaec_oncology', badgeClass: 'text-pink-600 bg-pink-50', ringClass: 'ring-pink-200' },
+  { name: 'Hematology & Bone Marrow Transplant', iconKey: 'hematology', badgeClass: 'text-red-700 bg-red-50', ringClass: 'ring-red-200' },
+  { name: 'Hepatology', iconKey: 'hepatology', badgeClass: 'text-teal-600 bg-teal-50', ringClass: 'ring-teal-200' },
+  { name: 'Internal Medicine', iconKey: 'internal_medicine', badgeClass: 'text-sky-600 bg-sky-50', ringClass: 'ring-sky-200' },
+  { name: 'Naturopathy', iconKey: 'naturopathy', badgeClass: 'text-emerald-600 bg-emerald-50', ringClass: 'ring-emerald-200' },
+  { name: 'Nephrology', iconKey: 'nephrology', badgeClass: 'text-blue-600 bg-blue-50', ringClass: 'ring-blue-200' },
+  { name: 'Neuro Surgery', iconKey: 'neuro_surgery', badgeClass: 'text-indigo-600 bg-indigo-50', ringClass: 'ring-indigo-200' },
+  { name: 'Obstetrics & Gynecology', iconKey: 'obgyn', badgeClass: 'text-rose-500 bg-rose-50', ringClass: 'ring-rose-200' },
+  { name: 'Oncology', iconKey: 'oncology', badgeClass: 'text-purple-600 bg-purple-50', ringClass: 'ring-purple-200' },
+  { name: 'Orthopaedics', iconKey: 'orthopaedics', badgeClass: 'text-sky-700 bg-sky-50', ringClass: 'ring-sky-200' },
+  { name: 'Pediatrician', iconKey: 'pediatrician', badgeClass: 'text-amber-500 bg-amber-50', ringClass: 'ring-amber-200' },
+  { name: 'Physician', iconKey: 'physician', badgeClass: 'text-slate-700 bg-slate-100', ringClass: 'ring-slate-200' },
+  { name: 'Plastic Surgery', iconKey: 'plastic_surgery', badgeClass: 'text-violet-600 bg-violet-50', ringClass: 'ring-violet-200' },
+  { name: 'Rheumatology', iconKey: 'rheumatology', badgeClass: 'text-teal-700 bg-teal-50', ringClass: 'ring-teal-200' },
+  { name: 'Urology', iconKey: 'urology', badgeClass: 'text-cyan-700 bg-cyan-50', ringClass: 'ring-cyan-200' },
 ];
 
 export const HOSPITALS_CATALOG: HospitalRecord[] = [
